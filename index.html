@@ -1,0 +1,2158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="研隙公开演示原型：从文献证据到研究缺口与候选选题的交互演示。演示数据，不解析真实 PDF。">
+<title>研隙 · 公开演示原型 v1.6</title>
+<style>
+:root{
+  --bg:#f5f6fa; --panel:#ffffff; --ink:#1f2937; --muted:#6b7280; --line:#e5e7eb;
+  --primary:#4f46e5; --primary-2:#4338ca; --primary-soft:#eef2ff; --teal:#0f766e;
+  --teal-soft:#ecfdf5; --amber:#b45309; --amber-soft:#fffbeb; --red:#b91c1c;
+  --red-soft:#fef2f2; --green:#15803d; --green-soft:#f0fdf4; --violet:#6d28d9;
+  --shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.06);
+  --radius:14px; --radius-sm:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+  background:var(--bg); color:var(--ink); font-size:14px; line-height:1.55;
+}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+a{color:var(--primary);text-decoration:none}
+a:hover{text-decoration:underline}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.topbar{
+  position:sticky;top:0;z-index:30;padding:8px 18px 0;
+  background:rgba(255,255,255,.95);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.topbar-main{display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:baseline;gap:8px;font-weight:800;font-size:17px;letter-spacing:.3px}
+.brand small{font-weight:500;color:var(--muted);font-size:11px;letter-spacing:0}
+.project-chip{
+  padding:5px 10px;border-radius:999px;background:var(--primary-soft);color:var(--primary-2);
+  font-size:12px;font-weight:600;white-space:nowrap;max-width:280px;overflow:hidden;text-overflow:ellipsis;
+}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.local-badge{
+  font-size:11px;color:var(--teal);background:var(--teal-soft);border:1px solid #ccfbf1;
+  padding:4px 9px;border-radius:999px;white-space:nowrap;
+}
+.nav-row{display:flex;align-items:flex-end;gap:12px;margin-top:5px}
+.primary-nav{display:flex;gap:3px;flex:1;overflow-x:auto;scrollbar-width:none}
+.primary-nav::-webkit-scrollbar,.subnav::-webkit-scrollbar{display:none}
+.primary-nav button{
+  padding:8px 13px;border-radius:9px 9px 0 0;border-bottom:2px solid transparent;
+  color:var(--muted);font-weight:800;font-size:13px;white-space:nowrap;
+}
+.primary-nav button:hover{background:#f8fafc;color:var(--ink)}
+.primary-nav button.active{background:var(--primary-soft);border-bottom-color:var(--primary);color:var(--primary-2)}
+.subnav{display:flex;gap:4px;padding:5px 0 7px;overflow-x:auto;scrollbar-width:none}
+.subnav button{
+  padding:4px 10px;border-radius:8px;color:var(--muted);font-weight:650;font-size:12px;white-space:nowrap;
+}
+.subnav button:hover{background:#f1f5f9;color:var(--ink)}
+.subnav button.active{background:#eef2ff;color:var(--primary-2)}
+.subnav .count{display:inline-flex;margin-left:5px;padding:0 5px;border-radius:99px;background:#fef3c7;color:#92400e;font-size:10px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:0;min-height:calc(100vh - 150px)}
+main{padding:22px 24px 40px;min-width:0}
+.evidence{
+  border-left:1px solid var(--line);background:#fbfbfd;padding:18px 16px;position:sticky;top:118px;
+  height:calc(100vh - 118px);overflow:auto;
+}
+.evidence-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.evidence-title{font-weight:800;font-size:14px}
+.drawer-empty{color:var(--muted);font-size:12px;border:1px dashed var(--line);border-radius:12px;padding:16px;background:#fff}
+.statusbar{
+  position:sticky;bottom:0;z-index:25;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  padding:7px 18px;border-top:1px solid var(--line);background:rgba(255,255,255,.95);
+  font-size:11px;color:var(--muted);
+}
+.statusbar .grow{flex:1}
+.progress{width:120px;height:6px;border-radius:99px;background:#eef0f4;overflow:hidden}
+.progress > i{display:block;height:100%;width:0;background:var(--primary);transition:width .2s}
+h1{font-size:26px;line-height:1.25;margin:0 0 8px}
+h2{font-size:18px;margin:0 0 10px}
+h3{font-size:15px;margin:0 0 8px}
+p{margin:0 0 10px}
+.eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--primary);font-weight:800}
+.page-head{display:flex;align-items:flex-start;gap:16px;justify-content:space-between;margin-bottom:16px}
+.page-head .desc{color:var(--muted);max-width:760px}
+.hero{
+  display:flex;gap:20px;justify-content:space-between;align-items:stretch;
+  background:linear-gradient(135deg,#eef2ff 0%,#f8fafc 55%,#ecfdf5 100%);
+  border:1px solid #e0e7ff;border-radius:18px;padding:24px;margin-bottom:18px;
+}
+.hero h1{max-width:720px}
+.hero p{max-width:720px;color:#475569}
+.hero-side{min-width:210px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--shadow);align-self:center}
+.grid{display:grid;gap:14px}
+.grid.two{grid-template-columns:1.15fr .85fr}
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.card.flat{box-shadow:none}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.card-title{font-weight:800;font-size:15px}
+.card-sub{color:var(--muted);font-size:12px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 13px;border-radius:10px;
+  border:1px solid var(--line);background:#fff;font-weight:700;font-size:13px;color:#334155;transition:.15s;
+}
+.btn:hover{background:#f8fafc;border-color:#cbd5e1}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.primary:hover{background:var(--primary-2)}
+.btn.soft{background:var(--primary-soft);border-color:#e0e7ff;color:var(--primary-2)}
+.btn.teal{background:var(--teal-soft);border-color:#ccfbf1;color:var(--teal)}
+.btn.warn{background:var(--amber-soft);border-color:#fde68a;color:var(--amber)}
+.btn.danger{background:var(--red-soft);border-color:#fecaca;color:var(--red)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.btn.ghost:hover{background:#f1f5f9;color:var(--ink)}
+.btn.sm{padding:5px 9px;font-size:12px;border-radius:8px}
+.btn.xs{padding:3px 7px;font-size:11px;border-radius:7px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid transparent;white-space:nowrap}
+.badge.gray{background:#f1f5f9;color:#475569;border-color:#e2e8f0}
+.badge.indigo{background:var(--primary-soft);color:var(--primary-2);border-color:#e0e7ff}
+.badge.green{background:var(--green-soft);color:var(--green);border-color:#dcfce7}
+.badge.amber{background:var(--amber-soft);color:var(--amber);border-color:#fde68a}
+.badge.red{background:var(--red-soft);color:var(--red);border-color:#fecaca}
+.badge.teal{background:var(--teal-soft);color:var(--teal);border-color:#ccfbf1}
+.badge.violet{background:#f5f3ff;color:var(--violet);border-color:#ede9fe}
+.demo-badge{background:#fff7ed;color:#9a3412;border:1px solid #fed7aa}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:5px}
+.input,select,textarea{
+  width:100%;border:1px solid #dbe1ea;border-radius:10px;padding:8px 10px;background:#fff;
+  font:inherit;color:var(--ink);font-size:13px;
+}
+textarea{min-height:90px;resize:vertical}
+.input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(79,70,229,.08);outline:0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row > .input,.row > select{width:auto;flex:1;min-width:160px}
+.banner{border-radius:12px;padding:11px 13px;font-size:12.5px;border:1px solid;margin-bottom:12px}
+.banner.info{background:#eff6ff;border-color:#bfdbfe;color:#1e40af}
+.banner.warn{background:var(--amber-soft);border-color:#fde68a;color:#92400e}
+.banner.danger{background:var(--red-soft);border-color:#fecaca;color:#991b1b}
+.banner.good{background:var(--green-soft);border-color:#dcfce7;color:#166534}
+.banner.demo{background:#fff7ed;border-color:#fed7aa;color:#9a3412}
+.list{display:flex;flex-direction:column;gap:8px}
+.list-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:11px;background:#fff}
+.list-item:hover{border-color:#cbd5e1;background:#fbfdff}
+.list-item .name{font-weight:650;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list-item .meta{color:var(--muted);font-size:11px}
+.list-item .grow{flex:1;min-width:0}
+.pill-row{display:flex;gap:6px;flex-wrap:wrap}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.tab{padding:8px 12px;border-radius:9px 9px 0 0;font-weight:700;font-size:13px;color:var(--muted);border:1px solid transparent;border-bottom:0}
+.tab.active{background:#fff;border-color:var(--line);color:var(--primary-2);margin-bottom:-1px}
+.gap-card{border:1px solid var(--line);border-radius:13px;padding:13px;background:#fff;margin-bottom:9px}
+.gap-card:hover{border-color:#cbd5e1}
+.gap-head{display:flex;align-items:flex-start;gap:10px;justify-content:space-between}
+.gap-desc{font-weight:650;font-size:13.5px;max-width:820px}
+.evidence-chip{
+  display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:8px;background:#f8fafc;
+  border:1px solid #e2e8f0;color:#475569;font-size:11px;cursor:pointer;
+}
+.evidence-chip:hover{background:var(--primary-soft);border-color:#c7d2fe;color:var(--primary-2)}
+.evidence-chip.disabled{opacity:.55;cursor:not-allowed}
+.topic-card{border:1px solid var(--line);border-radius:13px;padding:14px;background:#fff;margin-bottom:10px}
+.topic-card.retired{opacity:.6;background:#fafafa}
+.topic-title{font-weight:800;font-size:14.5px;margin-bottom:4px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;font-size:12.5px}
+.kv dt{color:var(--muted);font-weight:650}
+.kv dd{margin:0}
+.kv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.field-box{border:1px solid var(--line);border-radius:11px;padding:10px;background:#fff}
+.field-box .label{font-size:11px;color:var(--muted);font-weight:700;margin-bottom:4px}
+.field-box .value{font-size:12.5px;white-space:pre-wrap}
+.field-box .ev{margin-top:6px}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#f8fafc;color:#475569;font-size:11px;text-transform:uppercase;letter-spacing:.04em;font-weight:800}
+tr:last-child td{border-bottom:0}
+.score-btn{min-width:34px;padding:3px 7px;border-radius:8px;border:1px solid #dbe1ea;background:#fff;font-weight:800}
+.score-btn.ai{border-style:dashed;color:#475569}
+.score-btn.override{border-color:#c7d2fe;background:var(--primary-soft);color:var(--primary-2)}
+.score-btn.na{color:var(--muted);font-weight:600;border-style:dashed;cursor:not-allowed}
+.weight-row{display:grid;grid-template-columns:130px 1fr 44px;gap:10px;align-items:center;margin-bottom:8px}
+.weight-row input[type=range]{width:100%}
+.weight-row .val{font-variant-numeric:tabular-nums;text-align:right;font-weight:700;color:#475569}
+.compare{border:1px dashed #c7d2fe;border-radius:12px;padding:12px;background:#fafaff;margin-top:12px}
+.diff{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.diff .side{border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;white-space:pre-wrap;font-size:12.5px}
+.diff .side.after{border-color:#bbf7d0;background:#f0fdf4}
+.diff .side .tag{font-size:10px;font-weight:800;color:var(--muted);letter-spacing:.05em}
+body.modal-open{overflow:hidden}
+.modal-root{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;pointer-events:none}
+.modal-root:empty{display:none}
+.modal-root>*{pointer-events:auto}
+.modal-backdrop{position:absolute;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(2px)}
+.modal{position:relative;width:min(720px,calc(100vw - 32px));max-height:calc(100vh - 60px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 24px 80px rgba(15,23,42,.28)}
+.modal.wide{width:min(980px,calc(100vw - 32px))}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.modal-title{font-weight:800;font-size:16px}
+.modal-body{padding:16px 18px}
+.modal-foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid var(--line);background:#fbfbfd;border-radius:0 0 16px 16px}
+.icon-btn{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;color:var(--muted);border:1px solid transparent}
+.icon-btn:hover{background:#f1f5f9;color:var(--ink)}
+.toast-root{position:fixed;right:18px;bottom:52px;z-index:80;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.toast{background:#111827;color:#fff;padding:9px 13px;border-radius:10px;font-size:12.5px;box-shadow:0 10px 30px rgba(0,0,0,.18);max-width:420px;animation:in .18s ease-out}
+.toast.good{background:#166534}.toast.warn{background:#92400e}.toast.bad{background:#991b1b}
+.toast.out{opacity:0;transform:translateY(6px);transition:.25s}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.empty{border:1px dashed #cbd5e1;border-radius:13px;padding:26px;text-align:center;color:var(--muted);background:#fbfdff}
+.empty h3{color:var(--ink)}
+.stepper-note{font-size:11px;color:var(--muted)}
+.report-preview{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px}
+.report-preview h1{font-size:22px}
+.report-preview h2{font-size:16px;margin-top:20px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.report-preview h3{font-size:13.5px;margin-top:14px}
+.report-preview table{font-size:11.5px}
+.report-preview .meta{color:var(--muted);font-size:11.5px}
+.disclaimer{background:#f8fafc;border:1px dashed var(--line);border-radius:10px;padding:10px;font-size:11.5px;color:var(--muted)}
+.section-sep{height:1px;background:var(--line);margin:18px 0}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+@media (max-width:1180px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .evidence{display:none}
+  .grid.two{grid-template-columns:1fr}
+}
+@media (max-width:820px){
+  .layout{grid-template-columns:1fr}
+  main{padding:16px}
+  .hero{flex-direction:column}
+  .grid.three{grid-template-columns:1fr}
+  .kv-grid{grid-template-columns:1fr}
+  .diff{grid-template-columns:1fr}
+  .topbar-main{flex-wrap:wrap}
+  .nav-row{overflow:auto}
+  .primary-nav{flex:none}
+  .local-badge{display:none}
+}
+.public-demo-banner{
+  display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;
+  padding:8px 16px;background:#fffbeb;border-bottom:1px solid #fde68a;
+  color:#92400e;font-size:12px;line-height:1.5;text-align:center
+}
+.public-demo-banner strong{font-weight:800}
+.public-demo-banner .dot{opacity:.45}
+@media(max-width:640px){.public-demo-banner{font-size:11px;padding:7px 10px}}
+</style>
+</head>
+<body>
+<div class="public-demo-banner" role="status">
+  <strong>公开演示原型</strong>
+  <span class="dot">·</span>
+  <span>数据仅保存在你的浏览器；不解析真实 PDF，不代表真实 MVP。</span>
+  <span class="dot">·</span>
+  <span>请勿填入未发表论文或敏感信息。</span>
+</div>
+<header class="topbar">
+  <div class="topbar-main">
+    <div class="brand">研隙 <small>公开演示原型 v1.6 · 演示数据</small></div>
+    <div class="project-chip" id="projectChip">未建项目</div>
+    <button class="btn sm soft" data-action="new-project" title="新建课题；收藏与历史报告会保留">＋ 新建课题</button>
+    <div class="top-actions">
+      <button class="btn sm" data-action="toggle-mode" id="modeBtn">快速模式</button>
+      <button class="btn sm ghost" data-action="open-help">帮助</button>
+      <button class="btn sm ghost" data-action="open-settings">设置</button>
+      <span class="local-badge">本地优先 · 默认无外联</span>
+    </div>
+  </div>
+  <div class="nav-row">
+    <nav class="primary-nav" id="primaryNav" aria-label="一级导航"></nav>
+    <span class="local-badge">7 个视图 · 内容闸门</span>
+  </div>
+  <nav class="subnav" id="subNav" aria-label="二级标签"></nav>
+</header>
+
+<div class="layout">
+  <main id="main"></main>
+  <aside class="evidence" id="evidenceDrawer" aria-label="证据抽屉"></aside>
+</div>
+
+<footer class="statusbar">
+  <span id="statusTask">状态：空闲</span>
+  <span class="grow"></span>
+  <span id="statusModel">模型：Qwen2.5-7B · 4-bit（演示）</span>
+  <span id="statusGpu">显存：9.2 / 16 GB（模拟）</span>
+  <span id="statusMode">模式：快速</span>
+  <span id="statusPrivacy">本地 · 无外联</span>
+  <span class="progress"><i id="statusProgress"></i></span>
+</footer>
+
+<div id="modalRoot" class="modal-root"></div>
+<div class="toast-root" id="toastRoot"></div>
+
+<script>
+/* ==================== 基础工具 ==================== */
+const $ = (sel, root=document) => root.querySelector(sel);
+const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+const esc = (s='') => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = (p='id') => p + '_' + Math.random().toString(36).slice(2,8);
+const clone = o => JSON.parse(JSON.stringify(o));
+const fmtSize = n => n < 1024 ? n + ' B' : n < 1048576 ? (n/1024).toFixed(1) + ' KB' : (n/1048576).toFixed(1) + ' MB';
+const nowTime = () => new Date().toLocaleTimeString('zh-CN', {hour12:false});
+const today = () => new Date().toLocaleDateString('zh-CN');
+const truncate = (s,n=26) => (s||'').length > n ? s.slice(0,n) + '…' : (s||'');
+
+/* ==================== 演示数据 ==================== */
+const FIELD_LABELS = {
+  rq:'研究问题', theory:'理论视角', method:'方法', data:'数据/样本',
+  findings:'主要发现', limitations:'局限', future:'未来工作', contribution:'贡献声明'
+};
+const TYPE_OPTIONS = ['证据缺口','知识缺口','方法缺口','数据缺口','理论缺口','情境缺口','矛盾缺口','连接缺口'];
+const CONF_OPTIONS = ['高','中','低'];
+
+const DEMO_PAPERS = [
+  {
+    id:'p1', title:'Automation and New Tasks: How Technology Displaces and Reinstates Labor',
+    authors:'Acemoglu, D., Restrepo, P.', year:2019, venue:'Journal of Economic Perspectives 33(3)',
+    doi:'10.1257/jep.33.3.3', source:'pdf', status:'已解析',
+    fields:{
+      rq:'自动化如何同时替代与重新创造劳动任务？',
+      theory:'任务框架（task framework）；替代效应与生产率效应',
+      method:'理论模型 + 美国劳动力市场实证',
+      data:'美国行业/职业层面数据（演示）',
+      findings:'自动化替代部分任务，同时通过生产率提升创造新任务；净就业取决于两种力量。',
+      limitations:'行业异质性、任务度量误差；对生成式 AI 的外推有限。',
+      future:'任务层面动态数据、企业层面识别、生成式 AI 情境。',
+      contribution:'提出任务框架并区分替代/复原效应。'
+    },
+    evidence:[
+      {id:'e1', field:'findings', page:3, section:'引言', quote:'自动化既替代劳动，也通过生产率提升创造新任务；净效应取决于两种力量的相对大小。', confidence:'高'},
+      {id:'e2', field:'future', page:12, section:'结论', quote:'未来研究需要更细的任务层面数据来识别异质性。', confidence:'中'}
+    ]
+  },
+  {
+    id:'p2', title:'Why Are There Still So Many Jobs? The History and Future of Workplace Automation',
+    authors:'Autor, D. H.', year:2015, venue:'Journal of Economic Perspectives 29(3)',
+    doi:'10.1257/jep.29.3.3', source:'pdf', status:'已解析',
+    fields:{
+      rq:'为什么自动化没有导致大规模失业？',
+      theory:'任务视角；技能偏向与职业极化',
+      method:'历史综述 + 职业任务分析',
+      data:'美国职业与就业数据（演示）',
+      findings:'自动化替代常规任务，但与非常规认知任务存在互补，创造新任务。',
+      limitations:'历史经验外推有限；对 AI 的适用性待验证。',
+      future:'任务互补性、生成式 AI 时代的职业重组。',
+      contribution:'用任务视角解释就业极化与共存。'
+    },
+    evidence:[
+      {id:'e3', field:'findings', page:2, section:'引言', quote:'自动化对常规任务形成替代，但与非常规认知任务存在互补。', confidence:'高'},
+      {id:'e4', field:'limitations', page:10, section:'结论', quote:'历史经验不能简单外推到生成式 AI。', confidence:'中'}
+    ]
+  },
+  {
+    id:'p3', title:'The Future of Employment: How Susceptible Are Jobs to Computerisation?',
+    authors:'Frey, C. B., Osborne, M. A.', year:2017, venue:'Technological Forecasting and Social Change 114',
+    doi:'10.1016/j.techfore.2016.08.019', source:'pdf', status:'已解析',
+    fields:{
+      rq:'哪些职业容易被计算机化？',
+      theory:'任务可自动化性；职业层面风险',
+      method:'O*NET 任务特征 + 专家标注 + 概率模型',
+      data:'702 种美国职业（演示）',
+      findings:'约 47% 的美国就业处于高自动化风险。',
+      limitations:'职业层面而非任务层面，忽略任务重组与采用速度。',
+      future:'任务层面/动态模型、采用数据。',
+      contribution:'职业自动化风险图谱，成为高引用基线。'
+    },
+    evidence:[
+      {id:'e5', field:'findings', page:4, section:'结果', quote:'基于职业任务特征，约 47% 的美国就业处于高自动化风险。', confidence:'高'}
+    ]
+  },
+  {
+    id:'p4', title:'Robots and Jobs: Evidence from US Labor Markets',
+    authors:'Acemoglu, D., Restrepo, P.', year:2020, venue:'Journal of Political Economy 128(6)',
+    doi:'10.1086/705716', source:'pdf', status:'已解析',
+    fields:{
+      rq:'工业机器人如何影响就业与工资？',
+      theory:'任务框架；替代与生产率效应',
+      method:'行业面板 + 工具变量',
+      data:'美国通勤区/行业数据（演示）',
+      findings:'机器人暴露增加会降低就业与工资，任务可替代性高的行业更强。',
+      limitations:'行业范围、外溢效应、任务层面机制未完全展开。',
+      future:'企业与任务层面异质性、政策调节。',
+      contribution:'提供机器人对就业的因果证据。'
+    },
+    evidence:[
+      {id:'e6', field:'findings', page:1, section:'摘要', quote:'机器人暴露每增加一个单位，就业与工资显著下降。', confidence:'高'},
+      {id:'e7', field:'findings', page:20, section:'讨论', quote:'效应在任务可替代性高的行业更强。', confidence:'中'}
+    ]
+  },
+  {
+    id:'p5', title:'The Impact of Artificial Intelligence on the Labor Market',
+    authors:'Webb, M.', year:2020, venue:'SSRN Working Paper',
+    doi:'10.2139/ssrn.3482150', source:'pdf', status:'已解析',
+    fields:{
+      rq:'AI 对职业的暴露度如何测量？',
+      theory:'任务—专利文本映射；AI 暴露度',
+      method:'专利文本 + 职业任务描述 + NLP',
+      data:'美国职业数据（演示）',
+      findings:'AI 暴露集中于高技能认知职业，而非仅 routine 任务。',
+      limitations:'专利文本与真实采用之间存在差距。',
+      future:'采用数据、任务动态、工资效应。',
+      contribution:'提出 AI 暴露度度量。'
+    },
+    evidence:[
+      {id:'e8', field:'findings', page:5, section:'结果', quote:'AI 暴露度最高的职业集中在高技能认知任务，而非仅 routine 任务。', confidence:'高'}
+    ]
+  },
+  {
+    id:'p6', title:'Occupational, Industry, and Geographic Exposure to Artificial Intelligence',
+    authors:'Felten, E., Raj, M., Seamans, R.', year:2021, venue:'Strategic Management Journal 42(12)',
+    doi:'10.1002/smj.3286', source:'pdf', status:'已解析',
+    fields:{
+      rq:'AI 暴露如何影响职业、行业与地区？',
+      theory:'能力—职业映射；AI 暴露指数',
+      method:'AI 能力分类 + 职业能力需求 + 暴露指数',
+      data:'美国职业/行业/地区（演示）',
+      findings:'AI 暴露与高工资职业相关，但就业效应取决于采用与任务互补性。',
+      limitations:'暴露不等于采用或替代；生态效度待验证。',
+      future:'采用、任务重组、因果识别。',
+      contribution:'构建多维 AI 暴露指数。'
+    },
+    evidence:[
+      {id:'e9', field:'findings', page:3, section:'结果', quote:'AI 暴露与高工资职业相关，但就业效应取决于采用与任务互补性。', confidence:'中'}
+    ]
+  },
+  {
+    id:'p7', title:'GPTs are GPTs: An Early Look at the Labor Market Impact Potential of Large Language Models',
+    authors:'Eloundou, T., Manning, S., Mishkin, P., Rock, D.', year:2023, venue:'arXiv:2303.10130',
+    doi:'10.48550/arXiv.2303.10130', source:'pdf', status:'已解析',
+    fields:{
+      rq:'大语言模型对职业任务的暴露度有多大？',
+      theory:'任务暴露；替代与互补',
+      method:'GPT-4 标注 + O*NET 任务分类',
+      data:'美国 O*NET 任务（演示）',
+      findings:'约 80% 工人至少 10% 任务可能受影响；19% 至少 50%。',
+      limitations:'暴露不等于自动化；模型能力变化快；未测采用与工资。',
+      future:'采用、任务重组、工资与技能效应。',
+      contribution:'提供 LLM 任务暴露的系统度量。'
+    },
+    evidence:[
+      {id:'e10', field:'findings', page:2, section:'结果', quote:'约 80% 的美国工人至少有 10% 的工作任务可能受 LLM 影响。', confidence:'高'},
+      {id:'e11', field:'limitations', page:18, section:'讨论', quote:'暴露不等于替代，任务互补与采用速度决定净效应。', confidence:'高'}
+    ]
+  },
+  {
+    id:'p8', title:'The Risk of Automation for Jobs in OECD Countries',
+    authors:'Arntz, M., Gregory, T., Zierahn, U.', year:2016, venue:'OECD Social, Employment and Migration Working Papers No. 189',
+    doi:'10.1787/5jlz9h56dvq7-en', source:'pdf', status:'已解析',
+    fields:{
+      rq:'OECD 国家的自动化就业风险有多大？',
+      theory:'任务层面自动化；职业内任务异质性',
+      method:'PIAAC 任务数据 + 自动化概率',
+      data:'21 个 OECD 国家（演示）',
+      findings:'基于任务层面，平均约 9% 岗位高风险，而非 47%。',
+      limitations:'跨国可比性、任务测量误差。',
+      future:'任务重组、制度差异、纵向数据。',
+      contribution:'任务层面修正职业层面的高估。'
+    },
+    evidence:[
+      {id:'e12', field:'findings', page:2, section:'摘要', quote:'基于任务层面，OECD 国家平均约 9% 的岗位处于高自动化风险。', confidence:'高'}
+    ]
+  },
+  {
+    id:'p9', title:'What Can Machines Learn, and What Does It Mean for Occupations and the Economy?',
+    authors:'Brynjolfsson, E., Mitchell, T., Rock, D.', year:2018, venue:'AEA Papers and Proceedings 108',
+    doi:'10.1257/pandp.20181019', source:'doi_only', status:'仅元数据（背景）',
+    fields:{ abstract:'提出机器学习适用性框架，区分任务的可学习性与职业影响；仅登记元数据，原型不解析正文。' },
+    evidence:[]
+  },
+  {
+    id:'p10', title:'OECD Employment Outlook 2023: Artificial Intelligence and the Labour Market',
+    authors:'OECD', year:2023, venue:'OECD Publishing',
+    doi:'10.1787/08785bba-en', source:'doi_only', status:'仅元数据（背景）',
+    fields:{ abstract:'综述 AI 对劳动力市场的影响、政策与证据缺口；仅登记元数据，原型不解析正文。' },
+    evidence:[]
+  }
+];
+
+const DEMO_GAPS = [
+  {id:'g1', type:'证据缺口', description:'AI 对就业的净效应在任务层面缺乏一致的因果证据，尤其生成式 AI 情境。', confidence:'高', pool:false, status:'candidate', evidence:[{paperId:'p1',evidenceId:'e1'},{paperId:'p4',evidenceId:'e6'}]},
+  {id:'g2', type:'知识缺口', description:'生成式 AI 对初级岗位任务重组与技能形成的作用机制不清。', confidence:'高', pool:false, status:'candidate', evidence:[{paperId:'p7',evidenceId:'e10'},{paperId:'p6',evidenceId:'e9'}]},
+  {id:'g3', type:'方法缺口', description:'职业暴露度指标多基于任务词典/专利文本，缺少动态验证与采用数据。', confidence:'中', pool:false, status:'candidate', evidence:[{paperId:'p5',evidenceId:'e8'},{paperId:'p6',evidenceId:'e9'}]},
+  {id:'g4', type:'数据缺口', description:'缺乏中国/发展中国家企业层面的 AI 采用与就业纵向数据。', confidence:'中', pool:false, status:'candidate', evidence:[{paperId:'p8',evidenceId:'e12'}]},
+  {id:'g5', type:'理论缺口', description:'任务框架与技能偏向理论在生成式 AI 情境下缺少整合。', confidence:'中', pool:false, status:'candidate', evidence:[{paperId:'p1',evidenceId:'e2'},{paperId:'p2',evidenceId:'e3'}]},
+  {id:'g6', type:'情境缺口', description:'平台经济、中小企业与非正规就业情境研究不足。', confidence:'中', pool:false, status:'candidate', evidence:[{paperId:'p8',evidenceId:'e12'}]},
+  {id:'g7', type:'矛盾缺口', description:'职业层面高风险比例（47%）与任务层面（9%）结论冲突，边界条件未明。', confidence:'高', pool:false, status:'candidate', evidence:[{paperId:'p3',evidenceId:'e5'},{paperId:'p8',evidenceId:'e12'}]},
+  {id:'g8', type:'连接缺口', description:'AI 暴露度研究与劳动经济学任务框架尚未充分连接。', confidence:'中', pool:false, status:'candidate', evidence:[{paperId:'p5',evidenceId:'e8'},{paperId:'p1',evidenceId:'e2'}]},
+  {id:'g9', type:'证据缺口', description:'中小企业 AI 采用的就业效应缺乏直接证据。', confidence:'中', pool:false, status:'candidate', evidence:[{paperId:'p4',evidenceId:'e7'}]},
+  {id:'g10', type:'知识缺口', description:'人机协作中的技能重构机制不清（推断型，无直接引文）。', confidence:'低', pool:true, status:'candidate', evidence:[]},
+  {id:'g11', type:'方法缺口', description:'缺少识别 AI 采用因果效应的工具变量/准实验设计。', confidence:'中', pool:false, status:'candidate', evidence:[{paperId:'p4',evidenceId:'e7'},{paperId:'p5',evidenceId:'e8'}]},
+  {id:'g12', type:'情境缺口', description:'远程/混合办公与 AI 的交互影响研究不足（推断型，无直接引文）。', confidence:'低', pool:true, status:'candidate', evidence:[]}
+];
+
+/* ==================== 状态 ==================== */
+const S = {
+  view:'home', mode:'quick', project:null,
+  papers:[], files:[], gaps:[], topics:[], evaluations:{},
+  weights:{novelty:25, feasibility:25, data:25, competition:0, fit:25},
+  selectedPaper:null, selectedFile:null, selectedGap:null,
+  topicQuery:'', paperQuery:'', gapTab:'main', gapFilter:'all',
+  evidence:null, editingPaper:false, editingGap:null, editingTopic:null,
+  polishPreview:null, locked:false, busy:false, progress:0,
+  taskLabel:'空闲', parseDone:false, gapDone:false,
+  compare:[], confirmAction:null, focusSearch:false, focusCardSearch:false,
+  lastViewBySection:{}, settingsModel:'Qwen2.5-7B · 4-bit（演示）',
+  directionSuggestions:[], favoriteOnly:false,
+  archive:{favorites:[], reports:[]}
+};
+
+const DEMO_PROJECT = {
+  field:'AI 与就业', language:'中英双语', dataCondition:'含未公开/敏感文献',
+  method:'混合方法', timeBudget:'1–2 个月', metadataOnline:false,
+  interests:['生成式 AI 与初级岗位','任务重组与技能']
+};
+
+const DIRECTION_TEMPLATES = {
+  'AI 与就业': [
+    {title:'生成式 AI 与初级岗位任务重组', why:'当前语料对生成式 AI 的任务层面证据较少'},
+    {title:'AI 采用与中小企业就业', why:'企业层面证据缺口，适合案例/面板'},
+    {title:'人机协作中的技能重构', why:'机制不清，适合访谈与过程追踪'},
+    {title:'AI 暴露度的动态测量', why:'现有暴露指标多为静态'},
+    {title:'跨国比较：自动化风险与制度', why:'制度差异可解释冲突结论'},
+    {title:'远程/混合办公与 AI 的交互', why:'情境缺口，适合分层研究'},
+    {title:'AI 与职业极化', why:'任务/技能框架可延伸'},
+    {title:'平台经济中的算法管理与就业', why:'非正规就业情境研究不足'}
+  ],
+  '教育技术': [
+    {title:'生成式 AI 与个性化学习', why:'个性化证据多但因果识别少'},
+    {title:'AI 辅导系统的公平性', why:'弱势群体/资源薄弱学校研究不足'},
+    {title:'教师 AI 素养与采纳', why:'教师层面机制不清'},
+    {title:'学习分析中的隐私与同意', why:'合规与伦理缺口'},
+    {title:'AI 与协作学习', why:'协作过程数据难获取'},
+    {title:'多模态学习数据', why:'数据融合方法不成熟'},
+    {title:'农村/资源薄弱学校的 AI', why:'情境缺口明显'},
+    {title:'AI 反馈对学习动机的影响', why:'长期效应证据不足'}
+  ],
+  '数字健康': [
+    {title:'AI 辅助诊断的临床采纳', why:'采纳机制与工作流整合不清'},
+    {title:'可穿戴数据与慢病管理', why:'长期依从性与数据质量证据不足'},
+    {title:'健康不平等与算法', why:'弱势人群覆盖不足'},
+    {title:'医患沟通中的 LLM', why:'沟通质量与责任边界不清'},
+    {title:'健康数据隐私与合规', why:'敏感数据与同意机制缺口'},
+    {title:'远程医疗与 AI 分诊', why:'分诊准确性与公平性待验证'},
+    {title:'AI 与基层医疗能力', why:'资源薄弱情境研究不足'},
+    {title:'患者对 AI 的信任', why:'信任形成机制不清'}
+  ],
+  '其他': [
+    {title:'跨领域方法迁移', why:'把其他领域的方法用到你的问题'},
+    {title:'数据可得性与替代指标', why:'关键数据缺失时的可行路径'},
+    {title:'情境边界与异质性', why:'平均效应掩盖差异'},
+    {title:'矛盾结论的调节变量', why:'现有研究结论冲突'},
+    {title:'两个文献链的连接', why:'跨领域对话不足'},
+    {title:'新技术的任务层面影响', why:'任务重组机制不清'},
+    {title:'弱势/边缘群体覆盖', why:'样本代表性不足'},
+    {title:'长期纵向证据', why:'短期研究多、长期少'}
+  ]
+};
+const GENERIC_DIRECTIONS = [
+  {title:'跨领域方法迁移', why:'把其他领域的方法用到你的问题'},
+  {title:'数据可得性与替代指标', why:'关键数据缺失时的可行路径'},
+  {title:'情境边界与异质性', why:'平均效应掩盖差异'},
+  {title:'矛盾结论的调节变量', why:'现有研究结论冲突'},
+  {title:'两个文献链的连接', why:'跨领域对话不足'},
+  {title:'新技术的任务层面影响', why:'任务重组机制不清'}
+];
+let directionOffset = 0;
+
+const SECTIONS = [
+  {key:'home',    label:'首页',    views:['home'],            defaultView:'home'},
+  {key:'library', label:'资料库',  views:['import','cards'],  defaultView:'import'},
+  {key:'gaps',    label:'缺口分析',views:['gaps','review'],   defaultView:'gaps'},
+  {key:'topics',  label:'选题',    views:['topics','eval'],   defaultView:'topics'},
+  {key:'report',  label:'报告',    views:['report'],          defaultView:'report'}
+];
+const SUB_LABELS = {home:'概览', import:'导入', cards:'文献卡', gaps:'缺口清单', review:'复核', topics:'选题', eval:'五维评估', report:'报告预览 / 导出'};
+
+const SCORE_DEFS = {
+  novelty:{
+    label:'语料内新颖性', short:'新颖性', question:'当前这批文献里，这个选题有多新？',
+    anchors:{1:'语料内已有直接研究，结论相同',3:'有相邻研究，但角度/情境不同',5:'语料内没有直接研究，且差异明确'},
+    note:'5 分不等于领域空白；报告会标「需外部查新」。'
+  },
+  feasibility:{
+    label:'可行性', short:'可行性', question:'以你的数据、方法、时间，能不能做完？',
+    anchors:{1:'缺关键数据/方法/时间',3:'部分具备，需要补',5:'数据、方法、时间都具备'}
+  },
+  data:{
+    label:'数据可得性', short:'数据', question:'需要的数据拿不拿得到？',
+    anchors:{1:'拿不到/不可用',3:'部分公开或需申请',5:'现成/公开/可获取'}
+  },
+  competition:{
+    label:'竞争空间（原竞争度）', short:'竞争空间', question:'外部检索下，这个方向有多拥挤？',
+    anchors:{1:'竞争激烈（多篇直接研究）',3:'少量相邻研究',5:'未发现直接竞争'},
+    note:'外部检索关闭时显示「无法评估」，不计入加权。'
+  },
+  fit:{
+    label:'匹配度', short:'匹配度', question:'和你的学科、方法、时间、数据条件匹配吗？',
+    anchors:{1:'与约束冲突',3:'部分匹配',5:'完全匹配'}
+  }
+};
+const SCORE_DIMS = ['novelty','feasibility','data','competition','fit'];
+
+/* ==================== 渲染入口 ==================== */
+function render(){
+  $('#projectChip').textContent = S.project ? (S.project.field + ' · ' + S.project.language) : '未建项目';
+  $('#modeBtn').textContent = S.mode === 'quick' ? '快速模式' : '精读模式';
+  renderPrimaryNav();
+  renderSubTabs();
+  renderMain();
+  renderDrawer();
+  renderStatus();
+  if (S.focusSearch) {
+    S.focusSearch = false;
+    const el = $('#topicSearch');
+    if (el) { el.focus(); try { el.setSelectionRange(el.value.length, el.value.length); } catch(e){} }
+  }
+  if (S.focusCardSearch) {
+    S.focusCardSearch = false;
+    const el = $('#paperSearch');
+    if (el) { el.focus(); try { el.setSelectionRange(el.value.length, el.value.length); } catch(e){} }
+  }
+}
+
+function sectionOf(view){
+  if (view === 'setup') return 'home';
+  const sec = SECTIONS.find(x=>x.views.includes(view));
+  return sec ? sec.key : 'home';
+}
+
+function subCount(view){
+  if (view === 'review') return S.gaps.filter(g=>g.status==='candidate' && !g.pool).length;
+  if (view === 'eval') return S.topics.filter(t=>t.status!=='retired' && (!S.evaluations[t.id] || !S.evaluations[t.id].confirmed || ['novelty','feasibility','data','fit'].some(k=>S.evaluations[t.id].scores[k]==null))).length;
+  return 0;
+}
+
+function renderPrimaryNav(){
+  const current = sectionOf(S.view);
+  $('#primaryNav').innerHTML = SECTIONS.map(sec=>
+    `<button class="${sec.key===current?'active':''}" data-action="go-section" data-section="${sec.key}">${sec.label}</button>`
+  ).join('');
+}
+
+function renderSubTabs(){
+  const sec = SECTIONS.find(x=>x.key===sectionOf(S.view)) || SECTIONS[0];
+  if (sec.views.length <= 1) {
+    $('#subNav').innerHTML = `<span class="small muted" style="padding:4px 2px">${SUB_LABELS[sec.views[0]] || ''}</span>`;
+    return;
+  }
+  $('#subNav').innerHTML = sec.views.map(v=>{
+    const count = subCount(v);
+    return `<button class="${S.view===v?'active':''}" data-action="go-step" data-step="${v}">${SUB_LABELS[v]||v}${count?`<span class="count">${count}</span>`:''}</button>`;
+  }).join('');
+}
+
+function renderStatus(){
+  $('#statusTask').textContent = '状态：' + (S.busy ? S.taskLabel : '空闲');
+  $('#statusModel').textContent = '模型：' + (S.settingsModel || 'Qwen2.5-7B · 4-bit（演示）');
+  $('#statusGpu').textContent = S.busy ? '显存：10.8 / 16 GB（模拟）' : '显存：9.2 / 16 GB（模拟）';
+  $('#statusMode').textContent = '模式：' + (S.mode === 'quick' ? '快速' : '精读');
+  $('#statusPrivacy').textContent = S.project && S.project.metadataOnline ? '本地 · 元数据补全（演示）' : '本地 · 无外联';
+  $('#statusProgress').style.width = S.busy ? S.progress + '%' : '0%';
+}
+
+function renderMain(){
+  const main = $('#main');
+  switch(S.view){
+    case 'home': main.innerHTML = viewHome(); break;
+    case 'setup': main.innerHTML = viewSetup(); break;
+    case 'import': main.innerHTML = viewImport(); break;
+    case 'cards': main.innerHTML = viewCards(); break;
+    case 'gaps': main.innerHTML = viewGaps(); break;
+    case 'review': main.innerHTML = viewReview(); break;
+    case 'topics': main.innerHTML = viewTopics(); break;
+    case 'eval': main.innerHTML = viewEval(); break;
+    case 'report': main.innerHTML = viewReport(); break;
+    default: main.innerHTML = viewSetup();
+  }
+}
+
+/* ==================== 通用组件 ==================== */
+function stepper(prev, next, nextLabel, note=''){
+  return `<div class="row" style="justify-content:space-between;margin-top:18px;border-top:1px solid var(--line);padding-top:14px">
+    <div>${prev ? `<button class="btn" data-action="go-step" data-step="${prev}">上一步</button>` : ''}</div>
+    <div class="row">${note ? `<span class="stepper-note">${esc(note)}</span>` : ''}${next ? `<button class="btn primary" data-action="go-step" data-step="${next}">${esc(nextLabel||'下一步')} →</button>` : ''}</div>
+  </div>`;
+}
+
+function badgeConf(c){ return c === '高' ? 'green' : c === '中' ? 'amber' : 'red'; }
+function badgeType(t){ return t === '矛盾缺口' ? 'red' : t === '连接缺口' ? 'violet' : t === '方法缺口' ? 'teal' : t === '数据缺口' ? 'amber' : t === '理论缺口' ? 'indigo' : 'gray'; }
+
+function evidenceChip(paperId, evidenceId, label){
+  const p = S.papers.find(x=>x.id===paperId);
+  const e = p && p.evidence.find(x=>x.id===evidenceId);
+  if (!p || !e) return `<span class="evidence-chip disabled">证据缺失（${esc(label||'')}）</span>`;
+  return `<button class="evidence-chip" data-action="open-evidence" data-paper="${paperId}" data-evidence="${evidenceId}">📄 ${esc(label || (p.title.slice(0,16)+'…'))} · p.${e.page}</button>`;
+}
+
+function fieldBox(label, value, evHtml=''){
+  return `<div class="field-box"><div class="label">${esc(label)}</div><div class="value">${value ? esc(value) : '<span class="muted">未找到</span>'}</div>${evHtml ? `<div class="ev">${evHtml}</div>` : ''}</div>`;
+}
+
+function highlightText(s,q){
+  if (!q) return esc(s);
+  try {
+    const re = new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + ')','ig');
+    return esc(s).replace(re, '<mark style="background:#fef08a;padding:0 2px;border-radius:3px">$1</mark>');
+  } catch(e){ return esc(s); }
+}
+
+function paperMatchLabels(p,q){
+  if (!q) return [];
+  const qq = q.toLowerCase();
+  const out = [];
+  if ((p.title||'').toLowerCase().includes(qq)) out.push('标题');
+  if ((p.authors||'').toLowerCase().includes(qq)) out.push('作者');
+  if ((p.venue||'').toLowerCase().includes(qq)) out.push('venue');
+  if ((p.doi||'').toLowerCase().includes(qq)) out.push('DOI');
+  Object.keys(FIELD_LABELS).forEach(k=>{
+    if ((p.fields[k]||'').toLowerCase().includes(qq)) out.push(FIELD_LABELS[k]);
+  });
+  const evCount = (p.evidence||[]).filter(e=>(e.quote||'').toLowerCase().includes(qq)).length;
+  if (evCount) out.push(`证据 ${evCount} 条`);
+  return [...new Set(out)];
+}
+
+function paperMatches(p,q){
+  if (!q) return true;
+  const qq = q.toLowerCase();
+  const hay = [p.title,p.authors,p.year,p.venue,p.doi, ...Object.values(p.fields||{})].join(' ').toLowerCase();
+  const ev = (p.evidence||[]).map(e=>e.quote).join(' ').toLowerCase();
+  return (hay + ' ' + ev).includes(qq);
+}
+
+function parseInterests(s){
+  return [...new Set(String(s||'').split(/[\n,，、;；]+/).map(x=>x.trim()).filter(Boolean))];
+}
+
+function favoriteItem(t){
+  return {
+    key: `${(S.project&&S.project.field)||'未命名'}|${t.title}`,
+    title: t.title,
+    rq: t.rq || '',
+    project: (S.project&&S.project.field)||'未命名',
+    archivedAt: `${today()} ${nowTime()}`
+  };
+}
+
+function persistArchive(){
+  try {
+    if (typeof localStorage !== 'undefined') localStorage.setItem('yanxi_archive_v1', JSON.stringify(S.archive));
+  } catch(e) {}
+}
+
+function loadArchive(){
+  try {
+    if (typeof localStorage !== 'undefined') {
+      const raw = localStorage.getItem('yanxi_archive_v1');
+      if (raw) S.archive = JSON.parse(raw);
+    }
+  } catch(e) {}
+  if (!S.archive || !Array.isArray(S.archive.favorites)) S.archive = {favorites:[], reports:[]};
+  if (!Array.isArray(S.archive.reports)) S.archive.reports = [];
+}
+
+function archiveCurrentProject(){
+  const project = (S.project&&S.project.field)||'未命名';
+  const favorites = S.topics.filter(t=>t.favorite).map(favoriteItem);
+  if (favorites.length) {
+    const seen = new Set(S.archive.favorites.map(f=>f.key));
+    S.archive.favorites = favorites.filter(f=>!seen.has(f.key)).concat(S.archive.favorites).slice(0,50);
+  }
+  if (S.topics.length) {
+    S.archive.reports.unshift({
+      id: uid('rep'),
+      project,
+      createdAt: `${today()} ${nowTime()}`,
+      markdown: reportMarkdown()
+    });
+    S.archive.reports = S.archive.reports.slice(0,10);
+  }
+  persistArchive();
+}
+
+function openArchive(){
+  const favs = S.archive.favorites || [];
+  const reps = S.archive.reports || [];
+  openModal(`<div class="modal-head"><div class="modal-title">收藏与历史报告</div><button class="icon-btn" data-action="close-modal">×</button></div>
+    <div class="modal-body">
+      <h3>收藏选题（${favs.length}）</h3>
+      ${favs.length?`<div class="list">${favs.map(f=>`<div class="list-item"><div class="grow"><div class="name">${esc(f.title)}</div><div class="meta">${esc(f.project)} · ${esc(f.archivedAt)}</div></div><span class="badge violet">收藏</span></div>`).join('')}</div>`:'<div class="small muted">暂无收藏。在选题卡点「☆ 收藏」。</div>'}
+      <div class="section-sep"></div>
+      <h3>历史报告（${reps.length}）</h3>
+      ${reps.length?`<div class="list">${reps.map(r=>`<div class="list-item"><div class="grow"><div class="name">${esc(r.project)} · 报告</div><div class="meta">${esc(r.createdAt)}</div></div><button class="btn xs" data-action="download-archive-report" data-id="${r.id}">下载 Markdown</button></div>`).join('')}</div>`:'<div class="small muted">暂无历史报告。新建课题前会保存当前报告。</div>'}
+      <div class="banner info" style="margin-top:10px">新建课题时，只保留收藏选题和历史报告；文献、缺口、选题、评分会清空。资料库仍跟随当前项目。</div>
+    </div>
+    <div class="modal-foot"><button class="btn primary" data-action="close-modal">关闭</button></div>`, true);
+}
+
+function directionSuggestionsHtml(){
+  if (!S.directionSuggestions.length) {
+    return `<div class="small muted">点击「给我一些方向」查看 6 条候选；可加入兴趣，也可以忽略。</div>`;
+  }
+  return `<div class="list">${S.directionSuggestions.map(d=>`
+    <button class="list-item" data-action="add-direction" data-title="${esc(d.title)}" style="text-align:left">
+      <div class="grow"><div class="name">${esc(d.title)}</div><div class="meta">${esc(d.why)}</div></div>
+      <span class="badge gray">加入兴趣</span>
+    </button>`).join('')}</div>
+    <div class="btn-row" style="margin-top:8px"><button class="btn xs" data-action="suggest-directions" data-refresh="1">换一批</button><span class="small muted">全部展示，不自动排除；只作灵感。</span></div>`;
+}
+
+function suggestDirections(refresh){
+  const field = ($('#setupField')?.value) || (S.project?.field) || 'AI 与就业';
+  const interests = parseInterests(($('#setupInterests')?.value) || '');
+  const base = (DIRECTION_TEMPLATES[field] || GENERIC_DIRECTIONS).slice();
+  const extra = interests.slice(0,2).map(i=>({title:`${i} × 任务/情境`, why:'基于你输入的兴趣组合'}));
+  const all = base.concat(extra);
+  if (!all.length) return;
+  directionOffset = refresh ? (directionOffset + 6) % all.length : 0;
+  S.directionSuggestions = Array.from({length:Math.min(6, all.length)}, (_,i)=>all[(directionOffset+i)%all.length]);
+  const el = $('#directionSuggestions');
+  if (el) el.innerHTML = directionSuggestionsHtml();
+}
+
+/* ==================== 首页 ==================== */
+function viewHome(){
+  if (!S.project) return viewSetup();
+  const pdf = S.papers.filter(p=>p.source==='pdf').length;
+  const doi = S.papers.filter(p=>p.source==='doi_only').length;
+  const files = S.files.length;
+  const confirmed = S.gaps.filter(g=>g.status==='confirmed' && !g.pool).length;
+  const pending = S.gaps.filter(g=>g.status==='candidate' && !g.pool).length;
+  const low = S.gaps.filter(g=>!g.pool && g.status==='candidate' && g.confidence==='低').length;
+  const pool = S.gaps.filter(g=>g.pool).length;
+  const active = S.topics.filter(t=>t.status!=='retired');
+  const evalMissing = active.filter(t=>!S.evaluations[t.id] || !S.evaluations[t.id].confirmed || ['novelty','feasibility','data','fit'].some(k=>S.evaluations[t.id].scores[k]==null)).length;
+  const next = homeNext();
+  const interests = (S.project && S.project.interests) || [];
+  const progress = [
+    ['library', `资料库`, `${pdf+doi} 篇文献${files?` + ${files} 个未解析`:''}`],
+    ['gaps', `缺口分析`, S.gaps.length ? `${confirmed} 已确认 · ${pending} 待复核 · ${pool} 假设池` : '未开始'],
+    ['topics', `选题`, active.length ? `${active.length} 个选题 · ${evalMissing} 待评估` : '未生成'],
+    ['report', `报告`, active.length ? '可预览/导出' : '未生成']
+  ];
+  return `
+  <div class="page-head"><div><h2>首页</h2><div class="desc">当前项目概览与下一步。7 个视图随时可打开；内容闸门只阻止具体动作，不阻止查看。</div></div><span class="badge indigo">UX-02</span></div>
+  <div class="banner demo">演示数据｜当前语料：${pdf} 篇 PDF + ${doi} 篇仅元数据；我的文件 ${files} 个（未解析，不读取正文）。</div>
+  ${interests.length?`<div class="pill-row" style="margin:-4px 0 12px">${interests.map(i=>`<span class="badge violet">${esc(i)}</span>`).join('')}</div>`:''}
+  <div class="btn-row" style="margin-bottom:12px"><button class="btn primary" data-action="new-project">＋ 新建课题</button><span class="small muted">会清空文献/缺口/选题/评分，但保留收藏与历史报告（单项目原型）。</span></div>
+  ${(S.archive.favorites.length||S.archive.reports.length)?`<div class="card flat" style="margin-bottom:12px"><div class="card-head"><div><div class="card-title">收藏与历史报告</div><div class="card-sub">${S.archive.favorites.length} 个收藏选题 · ${S.archive.reports.length} 份历史报告；新建课题后保留</div></div><button class="btn sm" data-action="open-archive">查看</button></div></div>`:''}
+  <div class="grid three">
+    <div class="card"><div class="card-title">资料库</div><div style="font-size:28px;font-weight:800;margin:4px 0">${pdf+doi}</div><div class="small muted">${pdf} 篇 PDF · ${doi} 篇仅元数据 · ${files} 个自备文件</div><div class="btn-row" style="margin-top:10px"><button class="btn sm" data-action="go-step" data-step="import">去导入</button><button class="btn sm" data-action="go-step" data-step="cards">文献卡</button></div></div>
+    <div class="card"><div class="card-title">缺口分析</div><div style="font-size:28px;font-weight:800;margin:4px 0">${confirmed}</div><div class="small muted">已确认 · ${pending} 待复核 · ${low} 低置信 · ${pool} 假设池</div><div class="btn-row" style="margin-top:10px"><button class="btn sm" data-action="go-step" data-step="gaps">缺口清单</button><button class="btn sm" data-action="go-step" data-step="review">复核</button></div></div>
+    <div class="card"><div class="card-title">选题</div><div style="font-size:28px;font-weight:800;margin:4px 0">${active.length}</div><div class="small muted">${evalMissing} 个待完成四维评分</div><div class="btn-row" style="margin-top:10px"><button class="btn sm" data-action="go-step" data-step="topics">选题</button><button class="btn sm" data-action="go-step" data-step="eval">评估</button></div></div>
+  </div>
+  <div class="grid two" style="margin-top:14px">
+    <div class="card">
+      <div class="card-title">下一步</div>
+      <div class="banner info">${next.note}</div>
+      <button class="btn primary" data-action="go-step" data-step="${next.view}">${next.label} →</button>
+    </div>
+    <div class="card">
+      <div class="card-title">研究进度</div>
+      <div class="list">
+        ${progress.map(([key,label,text])=>`<button class="list-item" data-action="go-section" data-section="${key}" style="text-align:left"><div class="grow"><div class="name">${label}</div><div class="meta">${text}</div></div><span class="badge gray">查看 →</span></button>`).join('')}
+      </div>
+      <div class="small muted" style="margin-top:8px">固定顺序是推荐路径，不是导航锁；未就绪也会有空态提示。</div>
+    </div>
+  </div>
+  <div class="card flat" style="margin-top:14px"><div class="small muted">原型边界：自备文件只登记清单，不解析正文；正式版会解析 PDF 并逐篇生成文献卡。所有数据仅在本机浏览器内。</div></div>`;
+}
+
+function homeNext(){
+  if (!S.papers.some(p=>p.source==='pdf')) return {label:'去资料库导入/载入演示语料', view:'import', note:'还没有可解析的 PDF；自备文件只登记清单。'};
+  if (!S.gapDone && !S.gaps.length) return {label:'开始缺口分析', view:'gaps', note:'语料已就绪，可以开始找缺口。'};
+  if (!S.gaps.some(g=>g.status==='confirmed' && !g.pool) || S.gaps.some(g=>!g.pool && g.status==='candidate' && g.confidence==='低')) {
+    return {label:'去复核缺口', view:'review', note:'先确认缺口、处理低置信，再生成选题。'};
+  }
+  if (!S.topics.some(t=>t.status!=='retired')) return {label:'生成选题', view:'topics', note:'已有确认缺口，可以生成候选选题。'};
+  if (S.topics.some(t=>t.status!=='retired' && (!S.evaluations[t.id] || !S.evaluations[t.id].confirmed || ['novelty','feasibility','data','fit'].some(k=>S.evaluations[t.id].scores[k]==null)))) {
+    return {label:'去五维评估', view:'eval', note:'完成四维评分并确认后即可导出报告。'};
+  }
+  return {label:'查看/导出报告', view:'report', note:'评估已完成，可以预览或导出报告。'};
+}
+
+/* ==================== 0. 建项目 ==================== */
+function viewSetup(){
+  const p = S.project || DEMO_PROJECT;
+  const pInterests = (S.project && S.project.interests) || [];
+  return `
+  <div class="hero">
+    <div>
+      <div class="eyebrow">本地优先 · 证据可追溯</div>
+      <h1>从一批文献，走到可评估的选题</h1>
+      <p>导入文献 → 确认有证据的缺口 → 生成并润色选题 → 五维评估 → 导出导师可读报告。原型覆盖 04-PRD 的主链路；文件仅登记清单，不解析正文。</p>
+      <div class="pill-row"><span class="badge demo">演示数据</span><span class="badge teal">默认无外联</span><span class="badge indigo">5 个入口 · 7 个视图</span><span class="badge violet">假设池</span></div>
+    </div>
+    <div class="hero-side">
+      <div class="small muted">原型说明</div>
+      <div style="font-weight:800;margin:4px 0 6px">离线可打开 · 无后端</div>
+      <div class="small muted">所有交互在本机浏览器内完成；不会上传文件；演示引文为模拟文本，正式版需核验原文。</div>
+    </div>
+  </div>
+  ${(S.archive.favorites.length||S.archive.reports.length)?`<div class="card flat" style="margin-bottom:14px"><div class="card-head"><div><div class="card-title">收藏与历史报告</div><div class="card-sub">${S.archive.favorites.length} 个收藏选题 · ${S.archive.reports.length} 份历史报告；新建课题后保留</div></div><button class="btn sm" data-action="open-archive">查看</button></div></div>`:''}
+  <div class="grid two">
+    <div class="card">
+      <div class="card-head"><div><div class="card-title">新建课题</div><div class="card-sub">3 步内完成；约束会传给后续选题生成</div></div><span class="badge gray">FR-01</span></div>
+      <div class="grid two">
+        <div class="field"><label>学科/领域</label><select class="input" id="setupField">
+          ${['AI 与就业','教育技术','数字健康','其他'].map(x=>`<option ${p.field===x?'selected':''}>${x}</option>`).join('')}
+        </select></div>
+        <div class="field"><label>语言</label><select class="input" id="setupLang">
+          ${['中英双语','中文为主','英文为主'].map(x=>`<option ${p.language===x?'selected':''}>${x}</option>`).join('')}
+        </select></div>
+        <div class="field"><label>数据条件</label><select class="input" id="setupData">
+          ${['含未公开/敏感文献','仅公开文献','混合'].map(x=>`<option ${p.dataCondition===x?'selected':''}>${x}</option>`).join('')}
+        </select></div>
+        <div class="field"><label>方法偏好</label><select class="input" id="setupMethod">
+          ${['混合方法','定量','定性'].map(x=>`<option ${p.method===x?'selected':''}>${x}</option>`).join('')}
+        </select></div>
+        <div class="field"><label>时间预算</label><select class="input" id="setupTime">
+          ${['1–2 周','1 个月','1–2 个月'].map(x=>`<option ${p.timeBudget===x?'selected':''}>${x}</option>`).join('')}
+        </select></div>
+        <div class="field"><label>元数据补全</label>
+          <div class="small muted">默认关闭；开启时只发 DOI/标题、只收元数据，不传全文。</div>
+        </div>
+        <div class="field" style="grid-column:1/-1"><label>感兴趣的方向（可选）</label>
+          <textarea id="setupInterests" placeholder="一行一个，例如：&#10;生成式 AI 与初级岗位&#10;平台经济中的技能重构">${esc(pInterests.join('\n'))}</textarea>
+          <div class="small muted">可任意填，不受预设限制；推荐只作灵感，不自动筛选。</div>
+        </div>
+      </div>
+      <div class="section-sep"></div>
+      <div class="card-head"><div><div class="card-title">推荐方向</div><div class="card-sub">本地模板 · 全部展示 · 不自动排除</div></div>
+        <button class="btn sm" data-action="suggest-directions">给我一些方向</button></div>
+      <div id="directionSuggestions">${directionSuggestionsHtml()}</div>
+      <div class="btn-row">
+        <button class="btn primary" data-action="create-project">创建项目 →</button>
+        <button class="btn soft" data-action="demo-project">载入示例项目</button>
+        <span class="small muted">示例项目会载入 10 篇演示文献（8 篇 PDF + 2 篇仅元数据）。</span>
+      </div>
+    </div>
+    <div class="card flat">
+      <div class="card-title">本原型覆盖什么</div>
+      <ul class="small" style="margin:8px 0 0 18px;padding:0;color:#475569;line-height:1.8">
+        <li>建项目 / 导入（自备文件仅清单） / 文献卡与证据抽屉</li>
+        <li>缺口识别 / 假设池 / 复核（接受、编辑、合并、拆分、导入）</li>
+        <li>选题生成 / 搜索 / 编辑 / 润色 diff / 版本回退</li>
+        <li>五维评估（竞争空间在无外部检索时显示「无法评估」）</li>
+        <li>报告预览与 MD/DOCX/PDF 导出</li>
+      </ul>
+      <div class="banner demo" style="margin-top:12px">演示数据，不代表真实文献结论；试用时请按 05-试用脚本 记录观察。</div>
+    </div>
+  </div>`;
+}
+
+/* ==================== 1. 导入 ==================== */
+function viewImport(){
+  const own = S.files;
+  const demo = S.papers.filter(p=>p.source==='pdf' || p.source==='doi_only');
+  const parsedPdf = S.papers.filter(p=>p.source==='pdf').length;
+  return `
+  <div class="page-head">
+    <div><h2>资料库 · 导入</h2><div class="desc">支持 PDF / DOI 列表。原型对自备文件只登记名称、大小、类型，<b>不解析正文</b>；完整流程请使用演示语料。</div></div>
+    <span class="badge indigo">FR-02 / FR-03</span>
+  </div>
+  <div class="banner demo">演示模式：所有引文与结论为模拟数据；自备文件不会被读取或上传。</div>
+  <div class="grid two">
+    <div class="card">
+      <div class="card-head"><div><div class="card-title">自备文件</div><div class="card-sub">仅显示清单 · 不解析正文</div></div>
+        <button class="btn sm" data-action="pick-files">选择文件</button></div>
+      <input type="file" id="fileInput" multiple hidden>
+      ${own.length ? `<div class="list">${own.map(f=>`
+        <div class="list-item"><div class="grow"><div class="name">${esc(f.name)}</div><div class="meta">${fmtSize(f.size)} · ${esc(f.type || '未知类型')} · ${esc(f.status)}</div></div>
+        <button class="btn xs ghost" data-action="remove-file" data-id="${f.id}">移除</button></div>`).join('')}</div>`
+        : `<div class="empty"><h3>还没有登记文件</h3><div class="small">点击「选择文件」后，这里只显示文件名/大小/类型；原型不读取正文。</div></div>`}
+      <div class="section-sep"></div>
+      <div class="card-head"><div><div class="card-title">演示语料</div><div class="card-sub">10 篇 AI 与就业文献（8 篇 PDF + 2 篇仅元数据）</div></div>
+        <button class="btn sm teal" data-action="load-demo">载入演示语料</button></div>
+      ${demo.length ? `<div class="list">${demo.slice(0,4).map(p=>`
+        <div class="list-item"><div class="grow"><div class="name">${esc(p.title)}</div><div class="meta">${p.year} · ${esc(p.venue)} · ${esc(p.status)}</div></div>
+        <span class="badge ${p.source==='doi_only'?'amber':'gray'}">${p.source==='doi_only'?'仅元数据':'PDF'}</span></div>`).join('')}
+        ${demo.length>4?`<div class="small muted">… 另有 ${demo.length-4} 篇</div>`:''}</div>`
+        : `<div class="empty"><h3>尚未载入</h3><div class="small">载入后即可体验缺口、选题、评估与报告。</div></div>`}
+    </div>
+    <div class="card">
+      <div class="card-head"><div><div class="card-title">DOI / 标题列表</div><div class="card-sub">≤200 条；默认仅登记元数据</div></div><span class="badge gray">FR-02</span></div>
+      <textarea id="doiInput" placeholder="每行一个 DOI 或标题，例如：&#10;10.1257/jep.33.3.3&#10;10.1016/j.techfore.2016.08.019"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button class="btn sm" data-action="add-dois">登记 DOI/标题</button>
+        <label class="small muted"><input type="checkbox" id="metadataToggle" ${S.project&&S.project.metadataOnline?'checked':''}> 开启元数据补全（演示）</label>
+      </div>
+      <div class="banner ${S.project&&S.project.metadataOnline?'warn':'info'}" style="margin-top:10px">
+        ${S.project&&S.project.metadataOnline?'元数据补全已开启：只发送 DOI/标题到公开元数据源，只接收元数据/摘要；不传全文。':'默认关闭：DOI 只作登记，不联网；仅元数据文献后续只作背景。'}
+      </div>
+      <div class="section-sep"></div>
+      <div class="card-head"><div><div class="card-title">解析 / 状态</div><div class="card-sub">演示进度；自备文件不解析正文</div></div></div>
+      <div class="btn-row">
+        <button class="btn primary" data-action="run-parse">开始解析</button>
+        <span class="small muted">${parsedPdf ? `已就绪：${parsedPdf} 篇 PDF 可进入文献卡` : '需要至少 1 篇 PDF（或演示语料）'}</span>
+      </div>
+      ${S.parseDone ? `<div class="banner good" style="margin-top:10px">解析状态：演示语料已就绪；自备文件仅登记清单。</div>`:''}
+    </div>
+  </div>
+  ${stepper('', 'cards', '进入文献卡', '需至少 1 篇 PDF；仅元数据只能作背景')}`;
+}
+
+/* ==================== 2. 文献卡 ==================== */
+function viewCards(){
+  const parsed = S.papers.filter(p=>p.source==='pdf');
+  const doiOnly = S.papers.filter(p=>p.source==='doi_only');
+  const q = S.paperQuery.trim();
+  const ql = q.toLowerCase();
+  const shownPapers = S.papers.filter(p=>paperMatches(p,q));
+  const shownFiles = S.files.filter(f=>!q || (f.name||'').toLowerCase().includes(ql));
+  if (!S.papers.length && !S.files.length) {
+    return `<div class="page-head"><div><h2>文献卡</h2><div class="desc">还没有文献。</div></div></div>
+      <div class="empty"><h3>需要 PDF 语料</h3><div class="small">请回到资料库载入演示语料，或选择自备 PDF（原型只登记清单，不解析正文）。</div>
+      <button class="btn primary" style="margin-top:12px" data-action="go-step" data-step="import">回到资料库</button></div>`;
+  }
+  if (!S.selectedPaper || !S.papers.find(p=>p.id===S.selectedPaper)) S.selectedPaper = parsed[0]?.id || S.papers[0]?.id || null;
+  if (!S.papers.length && S.files.length && !S.selectedFile) S.selectedFile = S.files[0].id;
+  const selectedFile = S.files.find(f=>f.id===S.selectedFile);
+  const paper = selectedFile ? null : (S.papers.find(p=>p.id===S.selectedPaper) || S.papers[0] || null);
+  const isDoi = paper && paper.source === 'doi_only';
+  const hitLabels = paper ? paperMatchLabels(paper,q) : [];
+  let detail;
+  if (selectedFile) {
+    detail = `<div class="card">
+      <div class="card-head"><div><div class="card-title">${highlightText(selectedFile.name,q)}</div><div class="card-sub">${fmtSize(selectedFile.size)} · ${esc(selectedFile.type)} · ${esc(selectedFile.status)}</div></div><span class="badge amber">未解析</span></div>
+      <div class="banner warn">原型不解析自备文件：这里只显示清单信息，不显示正文/字段/证据。正式产品解析后才会生成文献卡。</div>
+      <div class="kv"><dt>文件名</dt><dd>${esc(selectedFile.name)}</dd><dt>大小</dt><dd>${fmtSize(selectedFile.size)}</dd><dt>类型</dt><dd>${esc(selectedFile.type)}</dd><dt>状态</dt><dd>${esc(selectedFile.status)}</dd></div>
+      <div class="btn-row" style="margin-top:10px"><button class="btn" data-action="go-step" data-step="import">回资料库</button>${parsed.length?`<button class="btn primary" data-action="select-paper" data-id="${parsed[0].id}">看演示文献卡</button>`:''}</div>
+    </div>`;
+  } else if (!paper) {
+    detail = `<div class="empty"><h3>还没有可显示的文献卡</h3><div class="small">载入演示语料后即可查看 8 类字段与证据。</div><button class="btn primary" style="margin-top:10px" data-action="go-step" data-step="import">去资料库</button></div>`;
+  } else if (S.editingPaper) {
+    detail = `<div class="card">
+      <div class="card-head"><div><div class="card-title">编辑文献卡</div><div class="card-sub">保存后留痕；证据不丢失</div></div><span class="badge gray">FR-04</span></div>
+      ${Object.keys(FIELD_LABELS).map(k=>`
+        <div class="field"><label>${FIELD_LABELS[k]}</label>
+        <textarea data-field="${k}" id="edit_${k}">${esc(paper.fields[k] || '')}</textarea></div>`).join('')}
+      <div class="btn-row"><button class="btn primary" data-action="save-paper" data-id="${paper.id}">保存</button>
+      <button class="btn" data-action="cancel-paper">取消</button></div>
+    </div>`;
+  } else {
+    detail = `<div class="card">
+      <div class="card-head"><div><div class="card-title">${highlightText(paper.title,q)}</div><div class="card-sub">${esc(paper.authors)} · ${paper.year} · ${esc(paper.venue)}</div></div>
+        <div class="btn-row">${paper.edited?'<span class="badge amber">已编辑</span>':''}<span class="badge ${isDoi?'amber':'gray'}">${isDoi?'仅元数据':'PDF'}</span>
+        <button class="btn sm" data-action="edit-paper" data-id="${paper.id}" ${isDoi?'disabled title="仅元数据不参与字段抽取"':''}>编辑字段</button></div>
+      </div>
+      ${q ? `<div class="banner info">搜索「${esc(q)}」命中：${hitLabels.length?hitLabels.map(esc).join('、'):'—'}（点击左侧结果可切换文献）</div>` : ''}
+      ${isDoi ? `<div class="banner warn">仅元数据/背景：不参与缺口证据与页码溯源；只可用于领域概览。</div>` : ''}
+      <div class="kv-grid">
+        ${Object.keys(FIELD_LABELS).map(k=>{
+          const evs = paper.evidence.filter(e=>e.field===k).map(e=>evidenceChip(paper.id,e.id,'查看证据'));
+          return fieldBox(FIELD_LABELS[k], paper.fields[k], evs.join(' '));
+        }).join('')}
+      </div>
+      ${isDoi ? `<div class="section-sep"></div><div class="kv"><dt>摘要/元数据</dt><dd>${esc(paper.fields.abstract || '未登记')}</dd><dt>DOI</dt><dd>${paper.doi?`<a href="https://doi.org/${esc(paper.doi)}" target="_blank" rel="noopener">${esc(paper.doi)}</a>`:'—'}</dd></div>` : `<div class="section-sep"></div><div class="small muted">点击字段下方的「查看证据」可在右侧抽屉定位到页码/引文；关键结论不得为推断。</div>`}
+    </div>`;
+  }
+  const total = S.papers.length + S.files.length;
+  return `
+  <div class="page-head"><div><h2>文献卡</h2><div class="desc">每篇论文一张「摘要卡」：8 个字段 + 证据。搜索作者/标题/关键词/DOI，或直接看演示语料。自备文件只登记清单，不解析正文。</div></div><span class="badge indigo">FR-04 / FR-05a</span></div>
+  <div class="banner demo">当前文献卡：演示语料 ${parsed.length} 篇 PDF + ${doiOnly.length} 篇仅元数据；我的文件 ${S.files.length} 个（只登记清单，未解析）。</div>
+  <div class="grid" style="grid-template-columns:300px minmax(0,1fr)">
+    <div class="card flat" style="align-self:start">
+      <div class="card-head"><div><div class="card-title">文献列表</div><div class="card-sub">搜索作者、标题、关键词、DOI、证据</div></div></div>
+      <input class="input" id="paperSearch" data-input="paper-search" placeholder="例如：Acemoglu、任务、10.1257…" value="${esc(S.paperQuery)}">
+      <div class="row" style="justify-content:space-between;margin:6px 0">
+        <span class="small muted">命中 ${shownPapers.length + shownFiles.length} / 共 ${total}</span>
+        ${q?`<button class="btn xs ghost" data-action="clear-paper-search">清空</button>`:''}
+      </div>
+      <div class="list">
+        ${shownPapers.map(p=>{
+          const labels = paperMatchLabels(p,q);
+          return `<button class="list-item" data-action="select-paper" data-id="${p.id}" style="text-align:left;${p.id===S.selectedPaper && !S.selectedFile?'border-color:#c7d2fe;background:#f5f7ff':''}">
+            <div class="grow"><div class="name">${highlightText(p.title,q)}</div><div class="meta">${p.year} · ${p.source==='doi_only'?'仅元数据':'PDF'} ${p.edited?' · 已编辑':''}${labels.length?' · 命中：'+esc(labels.join('、')):''}</div></div>
+            <span class="badge ${p.source==='doi_only'?'amber':'gray'}">${p.source==='doi_only'?'背景':'PDF'}</span>
+          </button>`;
+        }).join('')}
+        ${shownFiles.map(f=>`<button class="list-item" data-action="select-file" data-id="${f.id}" style="text-align:left;${f.id===S.selectedFile?'border-color:#fde68a;background:#fffbeb':''}">
+          <div class="grow"><div class="name">${highlightText(f.name,q)}</div><div class="meta">${fmtSize(f.size)} · ${esc(f.status)}</div></div><span class="badge amber">未解析</span></button>`).join('')}
+        ${(!shownPapers.length && !shownFiles.length)?`<div class="empty" style="padding:14px"><h3>没有匹配</h3><div class="small">换个更短关键词，或清空搜索。</div></div>`:''}
+      </div>
+    </div>
+    ${detail}
+  </div>
+  ${stepper('import', 'gaps', '进入缺口分析', '缺口证据只使用 PDF 文献')}`;
+}
+
+/* ==================== 3. 缺口 ==================== */
+function viewGaps(){
+  const hasPdf = S.papers.some(p=>p.source==='pdf');
+  if (!S.gapDone) {
+    return `<div class="page-head"><div><h2>缺口分析</h2><div class="desc">对 PDF 语料做结构化精读，按 8 类缺口分类，绑定页码证据与置信度；推断型缺口进入独立「假设池」。</div></div><span class="badge indigo">FR-06</span></div>
+    <div class="card"><div class="empty" style="border:0;background:transparent">
+      <h3>${hasPdf?'准备分析':'还没有 PDF 语料'}</h3><div class="small">当前 ${S.papers.filter(p=>p.source==='pdf').length} 篇 PDF；仅元数据 ${S.papers.filter(p=>p.source==='doi_only').length} 篇（背景）。</div>
+      <div class="btn-row" style="justify-content:center;margin-top:12px">
+        ${hasPdf?`<button class="btn primary" data-action="run-gaps">开始缺口分析</button>`:`<button class="btn primary" data-action="go-step" data-step="import">去资料库导入/载入演示语料</button>`}
+        <button class="btn" data-action="add-gap">＋ 手动新增缺口</button>
+      </div>
+      <div class="small muted" style="margin-top:8px">手动新增时若没有证据，会自动进入「假设池」。</div>
+    </div></div>
+    ${stepper('cards', '', '', '运行后可进入复核')}`;
+  }
+  const pool = S.gaps.filter(g=>g.pool);
+  const main = S.gaps.filter(g=>!g.pool);
+  const list = S.gapTab === 'pool' ? pool : main;
+  const filtered = list.filter(g=>S.gapFilter==='all' || g.type===S.gapFilter);
+  return `
+  <div class="page-head"><div><h2>缺口分析</h2><div class="desc">主清单只收有证据的缺口；推断型缺口单独进「假设池」，可补充证据后提升。所有缺口均可点开证据。</div></div><div class="btn-row"><button class="btn sm" data-action="import-gaps">导入缺口</button><button class="btn sm primary" data-action="add-gap">＋ 新增缺口</button><span class="badge indigo">FR-06</span></div></div>
+  <div class="banner info">当前语料：${S.papers.filter(p=>p.source==='pdf').length} 篇 PDF；仅元数据不参与缺口证据。缺口只代表「当前语料范围」，不代表领域真空白。</div>
+  <div class="row" style="justify-content:space-between;margin-bottom:10px">
+    <div class="tabs" style="margin:0"><button class="tab ${S.gapTab==='main'?'active':''}" data-action="gap-tab" data-tab="main">主缺口清单 (${main.length})</button>
+      <button class="tab ${S.gapTab==='pool'?'active':''}" data-action="gap-tab" data-tab="pool">假设池 (${pool.length})</button></div>
+    <select class="input" id="gapFilter" style="width:auto" data-change="gap-filter">
+      <option value="all">全部类型</option>${TYPE_OPTIONS.map(t=>`<option ${S.gapFilter===t?'selected':''}>${t}</option>`).join('')}
+    </select>
+  </div>
+  ${filtered.length ? filtered.map(g=>gapCard(g, S.gapTab==='pool')).join('') : `<div class="empty"><h3>没有匹配项</h3><div class="small">换个类型筛选，或查看另一个标签页。</div></div>`}
+  ${stepper('cards', 'review', '进入复核', '主清单/假设池均可在复核台处理')}`;
+}
+
+function gapCard(g, isPool){
+  const ev = g.evidence.map(x=>evidenceChip(x.paperId,x.evidenceId)).join(' ');
+  return `<div class="gap-card">
+    <div class="gap-head">
+      <div><div class="row" style="margin-bottom:5px"><span class="badge ${badgeType(g.type)}">${esc(g.type)}</span><span class="badge ${badgeConf(g.confidence)}">置信度 ${esc(g.confidence)}</span>${isPool?'<span class="badge violet">推断型 · 假设池</span>':''}${g.status==='confirmed'?'<span class="badge green">已确认</span>':''}</div>
+        <div class="gap-desc">${esc(g.description)}</div>
+        <div class="pill-row" style="margin-top:7px">${ev || '<span class="small muted">无直接证据（仅假设池）</span>'}</div>
+      </div>
+      ${isPool ? `<button class="btn sm soft" data-action="promote-gap" data-id="${g.id}">补充证据并提升</button>` : ''}
+    </div>
+  </div>`;
+}
+
+/* ==================== 4. 复核 ==================== */
+function viewReview(){
+  if (!S.gaps.length) return `<div class="page-head"><div><h2>复核</h2><div class="desc">还没有缺口，可以先运行分析，也可以手动新增。</div></div></div><div class="empty"><h3>还没有缺口</h3><div class="btn-row" style="justify-content:center;margin-top:12px"><button class="btn primary" data-action="add-gap">＋ 新增缺口</button><button class="btn" data-action="go-step" data-step="gaps">前往缺口分析</button></div></div>`;
+  const confirmed = S.gaps.filter(g=>g.status==='confirmed' && !g.pool);
+  const lowUnresolved = S.gaps.filter(g=>!g.pool && g.status==='candidate' && g.confidence==='低');
+  const pending = S.gaps.filter(g=>g.status==='candidate' && !g.pool);
+  return `
+  <div class="page-head"><div><h2>复核</h2><div class="desc">接受/编辑/驳回/合并/拆分/新增/导入。批量接受只限「高」置信；低置信必须逐条处理或进假设池。</div></div><span class="badge indigo">FR-07</span></div>
+  <div class="banner ${S.mode==='quick'?'info':'good'}">${S.mode==='quick'?'快速模式：批量接受仅限「高」置信；低置信仍需逐条处理或入假设池。':'精读模式：建议逐条复核并抽检证据；批量接受仍可用，但不推荐。'}</div>
+  <div class="banner ${lowUnresolved.length?'warn':'info'}">
+    ${lowUnresolved.length?`还有 ${lowUnresolved.length} 条低置信缺口未处理。批量仅限高置信；低置信请接受/驳回/入假设池。`:'低置信闸门已满足。'}
+    ${S.locked?' <b>已锁定确认缺口。</b>':''}
+  </div>
+  <div class="btn-row" style="margin-bottom:12px">
+    <button class="btn soft" data-action="batch-accept">批量接受高置信</button>
+    <button class="btn warn" data-action="low-to-pool">低置信全部入假设池</button>
+    <button class="btn" data-action="import-gaps">导入缺口</button>
+    <button class="btn primary" data-action="add-gap">＋ 新增缺口</button>
+    <span class="small muted">已确认 ${confirmed.length} / 待处理 ${pending.length}</span>
+  </div>
+  ${S.gaps.filter(g=>g.status!=='merged').map(g=>reviewCard(g)).join('')}
+  <div class="section-sep"></div>
+  <div class="btn-row">
+    ${S.locked?`<button class="btn" data-action="unlock-gaps">解锁</button>`:`<button class="btn teal" data-action="lock-gaps">锁定确认缺口</button>`}
+    <button class="btn primary" data-action="next-topics">生成选题 →</button>
+  </div>
+  ${stepper('gaps', '', '', '生成选题需至少 1 条确认缺口')}`;
+}
+
+function reviewCard(g){
+  const ev = g.evidence.map(x=>evidenceChip(x.paperId,x.evidenceId)).join(' ');
+  const st = g.status === 'confirmed' ? '<span class="badge green">已确认</span>' : g.status === 'rejected' ? '<span class="badge red">已驳回</span>' : g.status === 'merged' ? '<span class="badge gray">已合并</span>' : g.pool ? '<span class="badge violet">假设池</span>' : '<span class="badge gray">待复核</span>';
+  return `<div class="gap-card" style="${g.status==='rejected'?'opacity:.55':''}">
+    <div class="gap-head"><div>
+      <div class="row" style="margin-bottom:5px"><span class="badge ${badgeType(g.type)}">${esc(g.type)}</span><span class="badge ${badgeConf(g.confidence)}">置信度 ${esc(g.confidence)}</span>${st}</div>
+      <div class="gap-desc">${esc(g.description)}</div>
+      <div class="pill-row" style="margin-top:7px">${ev || '<span class="small muted">无直接证据（假设池）</span>'}</div>
+    </div></div>
+    <div class="btn-row" style="margin-top:9px">
+      ${g.status==='candidate' && !g.pool ? `<button class="btn xs primary" data-action="accept-gap" data-id="${g.id}">接受</button>`:''}
+      ${g.status==='confirmed' ? `<button class="btn xs" data-action="unaccept-gap" data-id="${g.id}">取消确认</button>`:''}
+      <button class="btn xs" data-action="edit-gap" data-id="${g.id}">编辑</button>
+      ${g.status==='candidate' ? `<button class="btn xs ghost" data-action="reject-gap" data-id="${g.id}">驳回</button>`:''}
+      <button class="btn xs" data-action="merge-gap" data-id="${g.id}">合并</button>
+      <button class="btn xs" data-action="split-gap" data-id="${g.id}">拆分</button>
+      ${!g.pool ? `<button class="btn xs warn" data-action="to-pool" data-id="${g.id}">入假设池</button>`:''}
+    </div>
+  </div>`;
+}
+
+/* ==================== 5. 选题 ==================== */
+function viewTopics(){
+  const confirmed = S.gaps.filter(g=>g.status==='confirmed' && !g.pool);
+  if (!confirmed.length) return `<div class="page-head"><div><h2>选题</h2><div class="desc">还没有确认缺口。</div></div></div><div class="empty"><h3>先确认缺口</h3><button class="btn primary" style="margin-top:10px" data-action="go-step" data-step="review">回到复核</button></div>`;
+  if (!S.selectedGap || !confirmed.find(g=>g.id===S.selectedGap)) S.selectedGap = confirmed[0].id;
+  const q = S.topicQuery.trim().toLowerCase();
+  const all = S.topics;
+  const baseAll = S.favoriteOnly ? all.filter(t=>t.favorite) : all;
+  const filtered = baseAll.filter(t=>{
+    if (!q) return true;
+    const hay = [t.title,t.rq,t.motivation,t.novelty,t.theory,t.method,t.data,t.contribution,t.risks,t.feasibility].join(' ').toLowerCase();
+    return hay.includes(q);
+  });
+  return `
+  <div class="page-head"><div><h2>选题</h2><div class="desc">每个确认缺口生成 3–5 个选题；支持关键词搜索、编辑、AI 润色 diff、版本回退。润色只改表达，不改事实/引用。</div></div><span class="badge indigo">FR-08 / FR-18 / FR-19</span></div>
+  ${(S.project&&S.project.interests&&S.project.interests.length)?`<div class="banner info">项目兴趣：${S.project.interests.map(esc).join('、')}（作为上下文；不筛掉其他选题）</div>`:''}
+  <div class="card" style="margin-bottom:12px">
+    <div class="row" style="justify-content:space-between">
+      <div class="row"><span class="small muted">确认缺口</span>
+        <select class="input" id="topicGap" style="width:auto;max-width:560px" data-change="topic-gap">
+          ${confirmed.map(g=>`<option value="${g.id}" ${g.id===S.selectedGap?'selected':''}>${esc(g.type)}：${esc(truncate(g.description,46))}</option>`).join('')}
+        </select></div>
+      <button class="btn primary" data-action="generate-topics">生成 3 个选题</button>
+    </div>
+  </div>
+  <div class="row" style="justify-content:space-between;margin-bottom:10px">
+    <div class="row" style="flex:1"><input class="input" id="topicSearch" placeholder="搜索选题（标题/研究问题/方法/数据/贡献…）" value="${esc(S.topicQuery)}" data-input="topic-search" style="max-width:520px">
+      <span class="small muted">${q?`命中 ${filtered.length} / 共 ${baseAll.length}`:`共 ${baseAll.length} 个选题`}</span>
+      <button class="btn xs ${S.favoriteOnly?'soft':''}" data-action="toggle-favorite-filter">${S.favoriteOnly?'★ 只看收藏':'☆ 收藏筛选'}</button></div>
+    <span class="badge gray">拉丁字母大小写不敏感</span>
+  </div>
+  ${baseAll.length===0 ? `<div class="empty"><h3>${S.favoriteOnly?'还没有收藏':'还没有选题'}</h3><div class="small">${S.favoriteOnly?'在选题卡点「☆ 收藏」后会出现在这里。':'选择确认缺口，点击「生成 3 个选题」。'}</div>${S.favoriteOnly?'<button class="btn sm" style="margin-top:8px" data-action="toggle-favorite-filter">取消收藏筛选</button>':''}</div>` :
+    filtered.length===0 ? `<div class="empty"><h3>没有匹配的选题</h3><div class="small">换个更短的关键词，或清空搜索。</div><button class="btn sm" style="margin-top:8px" data-action="clear-topic-search">清空搜索</button></div>` :
+    filtered.map(t=>topicCard(t)).join('')}
+  ${stepper('review', 'eval', '进入评估', '至少保留 1 个未淘汰选题')}`;
+}
+
+function topicCard(t){
+  const gap = S.gaps.find(g=>g.id===t.gapId);
+  const hl = (s) => {
+    const q = S.topicQuery.trim();
+    if (!q) return esc(s);
+    try { return esc(s).replace(new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'), '<mark style="background:#fef08a;padding:0 2px;border-radius:3px">$1</mark>'); }
+    catch(e){ return esc(s); }
+  };
+  return `<div class="topic-card ${t.status==='retired'?'retired':''}">
+    <div class="gap-head"><div>
+      <div class="row" style="margin-bottom:4px"><span class="badge gray">${esc(gap?gap.type:'选题')}</span><span class="badge ${t.status==='retired'?'red':t.status==='confirmed'?'green':'indigo'}">${t.status==='retired'?'已淘汰':t.status==='confirmed'?'已采纳':'草稿'}</span><span class="badge gray">v${t.version}</span><span class="badge teal">${t.evidence.length} 条证据</span></div>
+      <div class="topic-title">${hl(t.title)}</div>
+      <div class="small muted">${hl(t.rq)}</div>
+    </div>
+    <div class="btn-row" style="align-items:flex-start">
+      <button class="btn xs ${t.favorite?'warn':'ghost'}" data-action="toggle-favorite" data-id="${t.id}">${t.favorite?'★ 已收藏':'☆ 收藏'}</button>
+      <button class="btn xs" data-action="edit-topic" data-id="${t.id}">编辑</button>
+      <button class="btn xs soft" data-action="polish-topic" data-id="${t.id}">AI 润色</button>
+      <button class="btn xs" data-action="history-topic" data-id="${t.id}">历史 v${t.version}</button>
+      ${t.status==='retired'?`<button class="btn xs teal" data-action="restore-topic" data-id="${t.id}">恢复</button>`:`<button class="btn xs teal" data-action="adopt-topic" data-id="${t.id}">${t.status==='confirmed'?'已采纳':'采纳'}</button><button class="btn xs ghost" data-action="retire-topic" data-id="${t.id}">淘汰</button>`}
+    </div>
+  </div>
+  <div class="kv-grid" style="margin:-4px 0 10px 0">
+    ${[['动机','motivation'],['创新点','novelty'],['方法路径','method'],['数据需求','data'],['预期贡献','contribution'],['风险','risks']].map(([l,k])=>fieldBox(l,t[k])).join('')}
+  </div>`;
+}
+
+/* ==================== 6. 评估 ==================== */
+function viewEval(){
+  const active = S.topics.filter(t=>t.status!=='retired');
+  if (!active.length) return `<div class="page-head"><div><h2>五维评估</h2><div class="desc">没有可评估的选题。</div></div></div><div class="empty"><h3>先去选题</h3><button class="btn primary" style="margin-top:10px" data-action="go-step" data-step="topics">回到选题</button></div>`;
+  active.forEach(ensureEval);
+  return `
+  <div class="page-head"><div><h2>五维评估</h2><div class="desc">1=不利，5=有利；所有维度越高越好。竞争空间在外部检索关闭时「无法评估」，不计入加权。AI 建议需你确认后才能导出。</div></div><div class="btn-row"><button class="btn sm" data-action="open-scoring-help">评分说明</button><button class="btn sm" data-action="reset-weights">重置等权</button><span class="badge indigo">FR-09</span></div></div>
+  <div class="banner info">虚线分数 = AI 建议；蓝框 = 用户覆盖。加权分 = Σ(得分×权重) / Σ(可用权重)；确认评分后才可导出报告。</div>
+  <div class="grid" style="grid-template-columns:280px minmax(0,1fr)">
+    <div class="card flat" style="align-self:start">
+      <div class="card-title">权重</div>
+      <div class="card-sub" style="margin-bottom:10px">滑动后实时重排；竞争空间权重为 0（不可用）。</div>
+      ${SCORE_DIMS.map(k=>{ const d=SCORE_DEFS[k]; return `
+        <div class="weight-row"><span class="small" title="${esc(d.question)}">${d.short}</span>
+          <input type="range" min="0" max="100" step="5" value="${S.weights[k]}" data-weight="${k}" ${k==='competition'?'disabled':''}>
+          <span class="val" id="wv_${k}">${S.weights[k]}</span></div>`; }).join('')}
+      <div class="small muted" style="margin-top:8px">竞争空间 ${S.weights.competition===0?'不可用（无外部检索）':'可评估'}；不可用时其余权重自动归一。</div>
+      <div class="small muted" style="margin-top:6px">加权分 = Σ(得分×权重) / Σ(可用权重)。</div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <div id="evalTableWrap">${evalTable()}</div>
+    </div>
+  </div>
+  <div id="compareWrap">${comparePanel()}</div>
+  ${stepper('topics', 'report', '进入报告', '所有活跃选题需完成并确认四维评分')}`;
+}
+
+function ensureEval(t){
+  if (!S.evaluations[t.id]) {
+    const interestText = (S.project && S.project.interests && S.project.interests.length)
+      ? `项目兴趣（${S.project.interests.join('、')}）`
+      : '项目约束';
+    S.evaluations[t.id] = {
+      scores:{novelty:4, feasibility:3, data:3, competition:null, fit:4},
+      reasons:{novelty:'语料内未见直接研究（AI 建议，演示）', feasibility:'公开数据+方法可行（AI 建议）', data:'公开数据可得（AI 建议）', fit:`与${interestText}匹配（AI 建议）`},
+      overrides:{}, confirmed:false, status:'draft'
+    };
+  }
+}
+
+function weighted(t){
+  const e = S.evaluations[t.id]; if (!e) return 0;
+  let num=0, den=0;
+  SCORE_DIMS.forEach(k=>{
+    const sc = e.scores[k]; const w = S.weights[k] || 0;
+    if (sc != null && w > 0) { num += sc * w; den += w; }
+  });
+  return den ? (num/den) : 0;
+}
+
+function ranked(){
+  return S.topics.filter(t=>t.status!=='retired').slice().sort((a,b)=>weighted(b)-weighted(a));
+}
+
+function evalTable(){
+  const rows = ranked();
+  return `<div class="table-wrap" style="border:0;border-radius:0">
+    <table><thead><tr><th>选题</th><th>新颖性</th><th>可行性</th><th>数据</th><th>竞争空间</th><th>匹配度</th><th>加权</th><th>排名</th><th>状态</th><th>对比</th></tr></thead>
+    <tbody>${rows.map((t,i)=>{
+      const e = S.evaluations[t.id];
+      const cell = k => {
+        const source = e.overrides[k] ? '用户覆盖' : 'AI 建议';
+        return `<button class="score-btn ${e.overrides[k]?'override':'ai'}" data-action="score" data-topic="${t.id}" data-dim="${k}" title="${source}：${e.scores[k] ?? '—'}；点击覆盖">${e.scores[k] ?? '—'}</button>`;
+      };
+      return `<tr><td><b>${esc(truncate(t.title,36))}</b><div class="small muted">v${t.version}</div></td>
+        <td>${cell('novelty')}</td><td>${cell('feasibility')}</td><td>${cell('data')}</td>
+        <td><span class="score-btn na" title="外部检索关闭，无法评估">无法评估</span></td>
+        <td>${cell('fit')}</td><td><b>${weighted(t).toFixed(2)}</b></td><td>#${i+1}</td>
+        <td>${e.confirmed?'<span class="badge green">已确认</span>':`<button class="btn xs primary" data-action="confirm-eval" data-topic="${t.id}">确认评分</button>`}</td>
+        <td><input type="checkbox" data-action="compare" data-topic="${t.id}" ${S.compare.includes(t.id)?'checked':''}></td></tr>`;
+    }).join('')}</tbody></table></div>`;
+}
+
+function comparePanel(){
+  const ids = S.compare.slice(0,2);
+  if (ids.length < 2) return `<div class="compare small muted">勾选两个选题可并排比较（最多 2 个）。</div>`;
+  const a = S.topics.find(t=>t.id===ids[0]), b = S.topics.find(t=>t.id===ids[1]);
+  const rows = ['novelty','feasibility','data','fit'].map(k=>`<tr><th>${SCORE_DEFS[k].label}</th><td>${S.evaluations[a.id].scores[k]}</td><td>${S.evaluations[b.id].scores[k]}</td></tr>`).join('');
+  return `<div class="compare"><div class="card-head"><div class="card-title">并排比较</div><button class="btn xs ghost" data-action="clear-compare">清空</button></div>
+    <div class="table-wrap"><table><thead><tr><th>维度</th><th>${esc(truncate(a.title,30))}</th><th>${esc(truncate(b.title,30))}</th></tr></thead><tbody>${rows}<tr><th>加权</th><td><b>${weighted(a).toFixed(2)}</b></td><td><b>${weighted(b).toFixed(2)}</b></td></tr></tbody></table></div></div>`;
+}
+
+/* ==================== 7. 报告 ==================== */
+function viewReport(){
+  const active = S.topics.filter(t=>t.status!=='retired');
+  if (!active.length) {
+    return `<div class="page-head"><div><h2>报告</h2><div class="desc">报告页随时可打开；还没有可导出的选题。</div></div><span class="badge indigo">FR-10</span></div>
+    <div class="empty"><h3>还没有可导出的选题</h3><div class="small">先去「选题」生成或采纳候选选题，再到「五维评估」完成四维评分。</div>
+    <div class="btn-row" style="justify-content:center;margin-top:12px"><button class="btn primary" data-action="go-step" data-step="topics">去选题</button><button class="btn" data-action="go-step" data-step="eval">去评估</button></div></div>`;
+  }
+  const missing = active.some(t=>!S.evaluations[t.id] || !S.evaluations[t.id].confirmed || ['novelty','feasibility','data','fit'].some(k=>S.evaluations[t.id].scores[k]==null));
+  return `
+  <div class="page-head"><div><h2>报告</h2><div class="desc">导出导师可读报告：证据附录（文献+页码+引文+DOI）、评估矩阵、风险与免责声明。报告使用静态证据，不嵌本地路径。</div></div><span class="badge indigo">FR-10</span></div>
+  ${missing ? `<div class="banner warn">还有选题未完成四维评分或未确认评分；报告可预览，但导出会被拦截。请先去「选题 > 五维评估」。</div>` : ''}
+  <div class="row" style="margin-bottom:12px">
+    <button class="btn primary" data-action="export-md">导出 Markdown</button>
+    <button class="btn soft" data-action="export-docx">导出 DOCX</button>
+    <button class="btn teal" data-action="export-pdf">导出 PDF（打印）</button>
+    <button class="btn" data-action="copy-appendix">复制证据附录</button>
+    <span class="small muted">原型导出为本地文件；PDF 使用浏览器打印/另存为 PDF。</span>
+  </div>
+  <div class="report-preview">${reportPreviewHtml()}</div>
+  ${stepper('eval', '', '', '报告已生成；可返回修改后重新导出')}`;
+}
+
+function reportPreviewHtml(){
+  const confirmed = S.gaps.filter(g=>g.status==='confirmed' && !g.pool);
+  const active = S.topics.filter(t=>t.status!=='retired');
+  const rows = active.slice().sort((a,b)=>weighted(b)-weighted(a));
+  return `
+    <div class="eyebrow">研隙 · 选题报告（演示）</div>
+    <h1>${esc((S.project&&S.project.field)||'未命名项目')}：研究缺口与候选选题报告</h1>
+    <div class="meta">生成时间：${today()} ${nowTime()} · 模型/提示词：Qwen2.5-7B / prd-demo-v1 · 语料范围：${S.papers.filter(p=>p.source==='pdf').length} 篇 PDF + ${S.papers.filter(p=>p.source==='doi_only').length} 篇仅元数据（背景）${S.project&&S.project.interests&&S.project.interests.length?` · 项目兴趣：${S.project.interests.map(esc).join('、')}`:''}</div>
+    <div class="banner demo" style="margin-top:12px">本报告为原型演示数据，引文与结论为模拟文本；正式版须逐条核验原文。缺口/新颖性只代表当前语料范围，不代表领域真空白。</div>
+    <h2>1. 摘要</h2>
+    <p>本报告基于当前语料识别 ${confirmed.length} 个已确认缺口，生成 ${active.length} 个候选选题；竞争空间因外部检索关闭显示「无法评估」。建议先对高置信缺口做全文证据抽检，再决定开题方向。</p>
+    <h2>2. 语料概览</h2>
+    <p>${S.papers.map(p=>`${esc(p.authors)}（${p.year}）《${esc(p.title)}》${p.source==='doi_only'?'（仅元数据/背景）':''}`).join('；')}。</p>
+    <h2>3. 缺口清单（已确认）</h2>
+    ${confirmed.length ? confirmed.map((g,i)=>`<h3>G${i+1}. ${esc(g.type)}｜置信度 ${esc(g.confidence)}</h3><p>${esc(g.description)}</p><p class="small muted">证据：${g.evidence.map(x=>{const p=S.papers.find(y=>y.id===x.paperId);const e=p&&p.evidence.find(y=>y.id===x.evidenceId);return e?`${esc(p.title)}，p.${e.page}：「${esc(e.quote)}」`:'';}).join('；')||'无'}</p>`).join('') : '<p>尚无确认缺口。</p>'}
+    <h2>4. 候选选题</h2>
+    ${active.length ? rows.map((t,i)=>`<h3>T${i+1}. ${esc(t.title)}</h3><p><b>研究问题：</b>${esc(t.rq)}</p><p><b>动机：</b>${esc(t.motivation)}</p><p><b>方法/数据：</b>${esc(t.method)}；${esc(t.data)}</p>`).join('') : '<p>尚无选题。</p>'}
+    <h2>5. 评估矩阵</h2>
+    <div class="table-wrap"><table><thead><tr><th>选题</th><th>语料内新颖性</th><th>可行性</th><th>数据可得性</th><th>竞争空间</th><th>匹配度</th><th>加权</th></tr></thead><tbody>
+      ${rows.map(t=>{const e=S.evaluations[t.id]||{};const sc=e.scores||{};return `<tr><td>${esc(truncate(t.title,40))}</td><td>${sc.novelty??'—'}</td><td>${sc.feasibility??'—'}</td><td>${sc.data??'—'}</td><td>无法评估</td><td>${sc.fit??'—'}</td><td>${weighted(t).toFixed(2)}</td></tr>`;}).join('')}
+    </tbody></table></div>
+    <h2>6. 建议与风险</h2>
+    <p>建议优先验证：① 缺口证据是否覆盖页码/段落；② 选题数据可得性；③ 竞争空间需外部查新确认。主要风险：本地模型抽取质量、20–30 篇语料覆盖有限、润色/评估需人工复核。</p>
+    <h2>7. 证据附录</h2>
+    <div class="table-wrap"><table><thead><tr><th>文献</th><th>页码</th><th>引文</th><th>对应结论</th><th>DOI</th></tr></thead><tbody>
+      ${confirmed.flatMap(g=>g.evidence.map(x=>{const p=S.papers.find(y=>y.id===x.paperId);const e=p&&p.evidence.find(y=>y.id===x.evidenceId);return e?`<tr><td>${esc(p.title)}</td><td>p.${e.page}</td><td>${esc(e.quote)}</td><td>${esc(truncate(g.description,30))}</td><td>${p.doi?`<a href="https://doi.org/${esc(p.doi)}" target="_blank" rel="noopener">${esc(p.doi)}</a>`:'—'}</td></tr>`:'';})).join('')}
+    </tbody></table></div>
+    <h2>8. 免责声明</h2>
+    <div class="disclaimer">本报告由 AI 辅助生成，需人工核实；不构成学术结论。缺口与新颖性仅基于当前语料；外部检索关闭时竞争空间无法评估。演示数据非真实文献解析结果。</div>`;
+}
+
+/* ==================== 证据抽屉 ==================== */
+function renderDrawer(){
+  const d = $('#evidenceDrawer');
+  if (!S.evidence) {
+    d.innerHTML = `<div class="evidence-head"><div class="evidence-title">证据抽屉</div></div>
+      <div class="drawer-empty">点击缺口/文献卡里的「查看证据」或证据 chip，这里会显示文献、页码、原文引文与置信度。<br><br><span class="small">原型使用演示引文；正式版需核验原文。</span></div>`;
+    return;
+  }
+  const {paperId, evidenceId} = S.evidence;
+  const p = S.papers.find(x=>x.id===paperId);
+  const e = p && p.evidence.find(x=>x.id===evidenceId);
+  if (!p || !e) { d.innerHTML = `<div class="drawer-empty">证据不存在。</div>`; return; }
+  d.innerHTML = `<div class="evidence-head"><div class="evidence-title">证据抽屉</div><button class="icon-btn" data-action="close-drawer" aria-label="关闭">×</button></div>
+    <div class="card flat" style="padding:12px">
+      <div class="small muted">文献</div><div style="font-weight:750;font-size:13px">${esc(p.title)}</div>
+      <div class="small muted" style="margin-top:4px">${esc(p.authors)} · ${p.year}</div>
+      <div class="row" style="margin-top:8px"><span class="badge gray">p.${e.page}</span><span class="badge gray">${esc(e.section)}</span><span class="badge ${badgeConf(e.confidence)}">置信度 ${esc(e.confidence)}</span></div>
+      <div class="section-sep"></div>
+      <div class="small muted">原文引文（演示）</div>
+      <blockquote style="margin:6px 0 0;padding:9px 10px;background:#f8fafc;border-left:3px solid var(--primary);border-radius:0 8px 8px 0;font-size:12.5px">${esc(e.quote)}</blockquote>
+      <div class="btn-row" style="margin-top:10px"><button class="btn sm" data-action="locate-quote">定位原文（演示）</button>
+        ${p.doi?`<a class="btn sm" href="https://doi.org/${esc(p.doi)}" target="_blank" rel="noopener">打开 DOI</a>`:''}</div>
+      <div class="small muted" style="margin-top:8px">原型无 PDF 阅读器；正式版会在原文中高亮定位。</div>
+    </div>`;
+}
+
+/* ==================== 文本润色 ==================== */
+function polishText(s){
+  let out = s || '';
+  const map = [
+    [/很多/g,'大量'],[/非常/g,'较为'],[/我觉得/g,'本研究认为'],[/搞清楚/g,'厘清'],
+    [/做好/g,'优化'],[/越来越/g,'日益'],[/但是/g,'然而'],[/所以/g,'因此'],[/可以/g,'能够']
+  ];
+  map.forEach(([re,to])=>{ out = out.replace(re,to); });
+  return out;
+}
+function countDigits(s){ return (String(s||'').match(/\d+/g)||[]).length; }
+function countRefs(s){ return (String(s||'').match(/\[\d+\]/g)||[]).length; }
+
+/* ==================== 报告导出 ==================== */
+function reportMarkdown(){
+  const confirmed = S.gaps.filter(g=>g.status==='confirmed' && !g.pool);
+  const active = S.topics.filter(t=>t.status!=='retired');
+  const rows = active.slice().sort((a,b)=>weighted(b)-weighted(a));
+  let md = `# ${(S.project&&S.project.field)||'未命名项目'}：研究缺口与候选选题报告\n\n`;
+  md += `> 生成时间：${today()} ${nowTime()}；模型/提示词：Qwen2.5-7B / prd-demo-v1；语料：${S.papers.filter(p=>p.source==='pdf').length} 篇 PDF + ${S.papers.filter(p=>p.source==='doi_only').length} 篇仅元数据（背景）${S.project&&S.project.interests&&S.project.interests.length?`；项目兴趣：${S.project.interests.join('、')}`:''}。\n>\n> 演示数据，非真实文献结论；缺口/新颖性仅代表当前语料范围。\n\n`;
+  md += `## 1. 摘要\n\n本报告基于当前语料识别 ${confirmed.length} 个已确认缺口，生成 ${active.length} 个候选选题；竞争空间因外部检索关闭显示「无法评估」。\n\n`;
+  md += `## 2. 语料概览\n\n` + S.papers.map(p=>`- ${p.authors}（${p.year}）《${p.title}》${p.source==='doi_only'?'（仅元数据/背景）':''}`).join('\n') + `\n\n`;
+  md += `## 3. 缺口清单（已确认）\n\n`;
+  if (confirmed.length) confirmed.forEach((g,i)=>{ md += `### G${i+1}. ${g.type}｜置信度 ${g.confidence}\n\n${g.description}\n\n`; g.evidence.forEach(x=>{const p=S.papers.find(y=>y.id===x.paperId);const e=p&&p.evidence.find(y=>y.id===x.evidenceId);if(e)md+=`- ${p.title}，p.${e.page}：「${e.quote}」\n`;}); md+='\n'; });
+  else md += `尚无确认缺口。\n\n`;
+  md += `## 4. 候选选题\n\n`;
+  if (active.length) rows.forEach((t,i)=>{ md += `### T${i+1}. ${t.title}\n\n- 研究问题：${t.rq}\n- 动机：${t.motivation}\n- 方法：${t.method}\n- 数据：${t.data}\n- 贡献：${t.contribution}\n\n`; });
+  else md += `尚无选题。\n\n`;
+  md += `## 5. 评估矩阵\n\n| 选题 | 语料内新颖性 | 可行性 | 数据可得性 | 竞争空间 | 匹配度 | 加权 |\n| --- | --- | --- | --- | --- | --- | --- |\n`;
+  rows.forEach(t=>{const e=S.evaluations[t.id]||{};const sc=e.scores||{};md+=`| ${t.title.replace(/\|/g,'/')} | ${sc.novelty??'—'} | ${sc.feasibility??'—'} | ${sc.data??'—'} | 无法评估 | ${sc.fit??'—'} | ${weighted(t).toFixed(2)} |\n`;});
+  md += `\n## 6. 建议与风险\n\n- 优先验证缺口证据的页码/段落覆盖。\n- 竞争空间需外部查新确认。\n- 主要风险：本地模型质量、语料范围、润色/评估需人工复核。\n\n`;
+  md += `## 7. 证据附录\n\n| 文献 | 页码 | 引文 | 对应结论 | DOI |\n| --- | --- | --- | --- | --- |\n`;
+  confirmed.forEach(g=>g.evidence.forEach(x=>{const p=S.papers.find(y=>y.id===x.paperId);const e=p&&p.evidence.find(y=>y.id===x.evidenceId);if(e)md+=`| ${p.title.replace(/\|/g,'/')} | p.${e.page} | ${e.quote.replace(/\|/g,'/')} | ${g.description.replace(/\|/g,'/')} | ${p.doi||'—'} |\n`;}));
+  md += `\n## 8. 免责声明\n\n本报告由 AI 辅助生成，需人工核实；不构成学术结论。演示数据非真实文献解析结果。\n`;
+  return md;
+}
+
+function reportDocHtml(){
+  const active = S.topics.filter(t=>t.status!=='retired');
+  const confirmed = S.gaps.filter(g=>g.status==='confirmed' && !g.pool);
+  return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>研隙选题报告</title>
+  <style>body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;max-width:860px;margin:32px auto;color:#1f2937;line-height:1.6}h1{font-size:24px}h2{font-size:18px;border-bottom:1px solid #e5e7eb;padding-bottom:4px;margin-top:22px}h3{font-size:14px}table{border-collapse:collapse;width:100%;font-size:12px}th,td{border:1px solid #ddd;padding:6px;text-align:left}th{background:#f8fafc}.meta{color:#6b7280;font-size:12px}.demo{background:#fff7ed;border:1px solid #fed7aa;padding:8px;border-radius:6px;color:#9a3412;font-size:12px}</style></head><body>
+  <div class="meta">研隙 · 选题报告（演示）</div>
+  <h1>${esc((S.project&&S.project.field)||'未命名项目')}：研究缺口与候选选题报告</h1>
+  <div class="meta">生成时间：${today()} ${nowTime()} · 模型/提示词：Qwen2.5-7B / prd-demo-v1 · 语料：${S.papers.filter(p=>p.source==='pdf').length} 篇 PDF + ${S.papers.filter(p=>p.source==='doi_only').length} 篇仅元数据（背景）${S.project&&S.project.interests&&S.project.interests.length?` · 项目兴趣：${S.project.interests.map(esc).join('、')}`:''}</div>
+  <div class="demo">本报告为原型演示数据，引文与结论为模拟文本；正式版须逐条核验原文。</div>
+  <h2>1. 摘要</h2><p>本报告基于当前语料识别 ${confirmed.length} 个已确认缺口，生成 ${active.length} 个候选选题；竞争空间因外部检索关闭显示「无法评估」。</p>
+  <h2>2. 语料概览</h2><p>${S.papers.map(p=>`${esc(p.authors)}（${p.year}）《${esc(p.title)}》${p.source==='doi_only'?'（仅元数据/背景）':''}`).join('；')}。</p>
+  <h2>3. 缺口清单（已确认）</h2>${confirmed.length?confirmed.map((g,i)=>`<h3>G${i+1}. ${esc(g.type)}｜${esc(g.confidence)}</h3><p>${esc(g.description)}</p>`).join(''):'<p>尚无确认缺口。</p>'}
+  <h2>4. 候选选题</h2>${active.length?active.map((t,i)=>`<h3>T${i+1}. ${esc(t.title)}</h3><p>${esc(t.rq)}</p>`).join(''):'<p>尚无选题。</p>'}
+  <h2>5. 评估矩阵</h2><table><thead><tr><th>选题</th><th>新颖性</th><th>可行性</th><th>数据</th><th>竞争空间</th><th>匹配度</th><th>加权</th></tr></thead><tbody>${active.map(t=>{const e=S.evaluations[t.id]||{};const sc=e.scores||{};return `<tr><td>${esc(t.title)}</td><td>${sc.novelty??'—'}</td><td>${sc.feasibility??'—'}</td><td>${sc.data??'—'}</td><td>无法评估</td><td>${sc.fit??'—'}</td><td>${weighted(t).toFixed(2)}</td></tr>`;}).join('')}</tbody></table>
+  <h2>6. 建议与风险</h2><p>优先验证证据页码/段落；竞争空间需外部查新；注意本地模型质量、语料范围与人工复核。</p>
+  <h2>7. 证据附录</h2><table><thead><tr><th>文献</th><th>页码</th><th>引文</th><th>DOI</th></tr></thead><tbody>${confirmed.flatMap(g=>g.evidence.map(x=>{const p=S.papers.find(y=>y.id===x.paperId);const e=p&&p.evidence.find(y=>y.id===x.evidenceId);return e?`<tr><td>${esc(p.title)}</td><td>p.${e.page}</td><td>${esc(e.quote)}</td><td>${esc(p.doi||'—')}</td></tr>`:'';})).join('')}</tbody></table>
+  <h2>8. 免责声明</h2><p class="meta">本报告由 AI 辅助生成，需人工核实；不构成学术结论。演示数据非真实文献解析结果。</p>
+  </body></html>`;
+}
+
+function download(filename, content, mime){
+  const blob = new Blob([content], {type: mime || 'text/plain;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  toast('已生成下载：' + filename, 'good');
+}
+
+function printReport(){
+  const w = window.open('', '_blank');
+  if (!w) { toast('浏览器拦截了弹窗；请允许弹窗，或改用 DOCX 导出。', 'warn'); return; }
+  w.document.open(); w.document.write(reportDocHtml()); w.document.close();
+  w.focus();
+  setTimeout(()=>{ try { w.print(); } catch(e){} }, 300);
+  toast('已打开打印视图；可另存为 PDF。', 'good');
+}
+
+/* ==================== 弹窗 / Toast ==================== */
+function openModal(html, wide=false){
+  $('#modalRoot').innerHTML = `<div class="modal-backdrop" data-action="close-modal"></div><div class="modal ${wide?'wide':''}" role="dialog" aria-modal="true">${html}</div>`;
+  if (document.body && document.body.classList) document.body.classList.add('modal-open');
+}
+function closeModal(){
+  $('#modalRoot').innerHTML = '';
+  if (document.body && document.body.classList) document.body.classList.remove('modal-open');
+}
+document.addEventListener('keydown', e=>{ if (e.key==='Escape' && $('#modalRoot').innerHTML) closeModal(); });
+function toast(msg, type='info'){
+  const el = document.createElement('div');
+  el.className = 'toast ' + (type==='good'?'good':type==='warn'?'warn':type==='bad'?'bad':'');
+  el.textContent = msg;
+  $('#toastRoot').appendChild(el);
+  setTimeout(()=>{ el.classList.add('out'); setTimeout(()=>el.remove(), 300); }, 3200);
+}
+
+function runTask(label, duration, done){
+  if (S.busy) { toast('已有任务在运行，请稍候。', 'warn'); return; }
+  S.busy = true; S.taskLabel = label; S.progress = 0; renderStatus();
+  let p = 0;
+  const timer = setInterval(()=>{
+    p += Math.max(8, Math.round(100/8));
+    S.progress = Math.min(96, p); renderStatus();
+    if (S.progress >= 96) {
+      clearInterval(timer);
+      setTimeout(()=>{
+        S.busy = false; S.progress = 0; S.taskLabel = '空闲';
+        done();
+        render();
+        toast(label + '完成', 'good');
+      }, Math.max(120, duration/10));
+    }
+  }, Math.max(90, duration/8));
+}
+
+/* ==================== 动作闸门（不是导航闸门） ==================== */
+function gateRunGaps(){
+  if (!S.papers.some(p=>p.source==='pdf')) return '缺口分析需要演示 PDF 语料；仅元数据只作背景';
+  return null;
+}
+function gateGenerateTopics(){
+  if (!S.gaps.some(g=>g.status==='confirmed' && !g.pool)) return '请先在复核台确认至少 1 个缺口';
+  if (S.gaps.some(g=>!g.pool && g.status==='candidate' && g.confidence==='低')) return '还有低置信缺口未处理；请接受/驳回/入假设池';
+  return null;
+}
+function gateExportReport(){
+  const active = S.topics.filter(t=>t.status!=='retired');
+  if (!active.length) return '还没有可导出的选题';
+  const missing = active.some(t=>!S.evaluations[t.id] || !S.evaluations[t.id].confirmed || ['novelty','feasibility','data','fit'].some(k=>S.evaluations[t.id].scores[k]==null));
+  if (missing) return '请先在评估页完成四维评分并确认';
+  return null;
+}
+
+function go(view){
+  if (!S.project && view !== 'setup') { S.view='setup'; render(); toast('请先创建项目。','warn'); return; }
+  if (view === 'setup') { S.view = 'setup'; render(); return; }
+  S.view = view;
+  const sec = sectionOf(view);
+  if (sec) S.lastViewBySection[sec] = view;
+  render();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function goSection(key){
+  const sec = SECTIONS.find(x=>x.key===key);
+  if (!sec) return;
+  const target = (key === 'home' && !S.project) ? 'setup' : (S.lastViewBySection[key] || sec.defaultView);
+  go(target);
+}
+
+/* ==================== 事件 ==================== */
+document.addEventListener('click', (e)=>{
+  const btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  const a = btn.dataset.action;
+  const id = btn.dataset.id;
+  const on = (fn)=>{ try { fn(); } catch(err){ console.error(err); toast('原型操作出错：' + err.message, 'bad'); } };
+  const lockedActions = ['accept-gap','unaccept-gap','reject-gap','to-pool','edit-gap','save-gap','merge-gap','confirm-merge','split-gap','confirm-split','add-gap','save-new-gap','import-gaps','confirm-import','batch-accept','low-to-pool','promote-gap','confirm-promote'];
+  if (S.locked && lockedActions.includes(a)) { toast('已锁定确认缺口；先解锁再修改。','warn'); return; }
+
+  switch(a){
+    case 'create-project': on(()=>{
+      const project = {
+        field: $('#setupField') ? $('#setupField').value : 'AI 与就业',
+        language: $('#setupLang') ? $('#setupLang').value : '中英双语',
+        dataCondition: $('#setupData') ? $('#setupData').value : '含未公开/敏感文献',
+        method: $('#setupMethod') ? $('#setupMethod').value : '混合方法',
+        timeBudget: $('#setupTime') ? $('#setupTime').value : '1–2 个月',
+        metadataOnline:false
+      };
+      S.papers=[]; S.files=[]; S.gaps=[]; S.topics=[]; S.evaluations={}; S.parseDone=false; S.gapDone=false; S.locked=false; S.selectedPaper=null; S.selectedFile=null; S.selectedGap=null; S.evidence=null; S.paperQuery=''; S.topicQuery='';
+      project.interests = parseInterests($('#setupInterests')?.value || '');
+      S.project = project; S.view='home'; S.lastViewBySection={}; render(); toast('项目已创建；首页会提示下一步。','good');
+    }); break;
+    case 'demo-project': on(()=>{
+      S.project = clone(DEMO_PROJECT);
+      S.papers = clone(DEMO_PAPERS);
+      S.files = []; S.gaps=[]; S.topics=[]; S.evaluations={}; S.parseDone=true; S.gapDone=false; S.paperQuery=''; S.selectedFile=null;
+      S.selectedPaper = S.papers.find(p=>p.source==='pdf')?.id || null;
+      S.view='home'; S.lastViewBySection={}; render(); toast('已载入示例项目与 10 篇演示语料；首页可看下一步。','good');
+    }); break;
+    case 'go-step': on(()=>go(btn.dataset.step)); break;
+    case 'go-section': on(()=>goSection(btn.dataset.section)); break;
+    case 'suggest-directions': on(()=>suggestDirections(btn.dataset.refresh==='1')); break;
+    case 'add-direction': on(()=>{
+      const title = btn.dataset.title; const ta = $('#setupInterests');
+      if (!title || !ta) return;
+      const lines = parseInterests(ta.value);
+      if (!lines.includes(title)) lines.push(title);
+      ta.value = lines.join('\n');
+      toast('已加入兴趣；可继续编辑。','good');
+    }); break;
+    case 'toggle-mode': on(()=>{
+      S.mode = S.mode === 'quick' ? 'deep' : 'quick';
+      render();
+      toast(S.mode==='quick' ? '已切换快速模式：高置信可批量接受；默认权重。' : '已切换精读模式：逐条复核；证据抽屉更常用。', 'info');
+    }); break;
+    case 'pick-files': on(()=>{ const el=$('#fileInput'); if(el) el.click(); }); break;
+    case 'remove-file': on(()=>{ S.files = S.files.filter(f=>f.id!==id); render(); }); break;
+    case 'load-demo': on(()=>{
+      S.papers = clone(DEMO_PAPERS);
+      S.parseDone = true; S.gaps=[]; S.topics=[]; S.evaluations={}; S.gapDone=false; S.locked=false; S.paperQuery=''; S.selectedFile=null;
+      S.selectedPaper = S.papers.find(p=>p.source==='pdf')?.id || null;
+      render(); toast('已载入演示语料：8 篇 PDF + 2 篇仅元数据（背景）。','good');
+    }); break;
+    case 'add-dois': on(()=>{
+      const raw = ($('#doiInput')?.value || '').split('\n').map(x=>x.trim()).filter(Boolean);
+      if (!raw.length) { toast('请输入至少一行 DOI 或标题。','warn'); return; }
+      const online = !!(S.project && S.project.metadataOnline);
+      raw.slice(0,200).forEach(line=>{
+        const isDoi = /^10\.\d{4,9}\//.test(line);
+        S.papers.push({
+          id:uid('p'), title: isDoi ? ('DOI 文献：' + line) : line,
+          authors:'待补全（演示）', year:'—', venue:'—', doi:isDoi?line:'',
+          source:'doi_only', status: online ? '元数据已补全（演示）' : '仅元数据/仅 DOI',
+          fields:{abstract:'仅登记元数据；原型不解析正文。仅元数据只作背景，不参与缺口证据。'}, evidence:[]
+        });
+      });
+      render(); toast(`已登记 ${Math.min(raw.length,200)} 条 DOI/标题；仅元数据只作背景。`,'info');
+    }); break;
+    case 'run-parse': on(()=>{
+      const own = S.files.length;
+      if (!own && !S.papers.length) { toast('请先选择文件或载入演示语料。','warn'); return; }
+      runTask('解析/登记', 900, ()=>{
+        if (own) S.files = S.files.map(f=>({...f, status:'已登记·原型不解析正文'}));
+        if (S.papers.some(p=>p.source==='pdf')) S.parseDone = true;
+        if (!S.papers.some(p=>p.source==='pdf')) toast('自备文件只登记清单；请「载入演示语料」体验后续流程。','warn');
+      });
+    }); break;
+    case 'select-paper': on(()=>{ S.selectedPaper = id; S.selectedFile=null; S.editingPaper=false; render(); }); break;
+    case 'select-file': on(()=>{ S.selectedFile = id; S.editingPaper=false; render(); }); break;
+    case 'clear-paper-search': on(()=>{ S.paperQuery=''; render(); }); break;
+    case 'edit-paper': on(()=>{ S.editingPaper = true; render(); }); break;
+    case 'cancel-paper': on(()=>{ S.editingPaper = false; render(); }); break;
+    case 'save-paper': on(()=>{
+      const p = S.papers.find(x=>x.id===id); if (!p) return;
+      Object.keys(FIELD_LABELS).forEach(k=>{ const el=$('#edit_'+k); if(el) p.fields[k]=el.value; });
+      p.edited = true; S.editingPaper = false; render(); toast('文献卡已保存（演示留痕）。','good');
+    }); break;
+    case 'open-evidence': on(()=>{ S.evidence = {paperId:btn.dataset.paper, evidenceId:btn.dataset.evidence}; renderDrawer(); }); break;
+    case 'close-drawer': on(()=>{ S.evidence = null; renderDrawer(); }); break;
+    case 'locate-quote': on(()=>{ toast('演示：已定位到该页/段落（原型无 PDF 阅读器）。','info'); }); break;
+    case 'run-gaps': on(()=>{
+      const err = gateRunGaps();
+      if (err) { toast(err,'warn'); return; }
+      runTask('缺口分析', 1100, ()=>{
+        S.gaps = clone(DEMO_GAPS); S.gapDone = true; S.gapTab='main'; S.gapFilter='all';
+      });
+    }); break;
+    case 'gap-tab': on(()=>{ S.gapTab = btn.dataset.tab; render(); }); break;
+    case 'promote-gap': on(()=>{
+      const g = S.gaps.find(x=>x.id===id); if (!g) return;
+      const options = [];
+      S.papers.filter(p=>p.source==='pdf').forEach(p=>p.evidence.forEach(ev=>options.push({p,ev})));
+      if (!options.length) { toast('没有可用证据；请先导入 PDF 或使用演示语料。','warn'); return; }
+      openModal(`<div class="modal-head"><div class="modal-title">补充证据并提升</div><button class="icon-btn" data-action="close-modal">×</button></div>
+        <div class="modal-body"><p class="small muted">从已有 PDF 证据中选择 1 条；提升后置信度设为「中」，进入主缺口清单。</p>
+        <div class="field"><label>选择证据</label><select class="input" id="promoteEvidence">${options.map((o,i)=>`<option value="${i}">${esc(o.p.title.slice(0,40))} · p.${o.ev.page} · ${esc(o.ev.quote.slice(0,40))}…</option>`).join('')}</select></div>
+        <div class="banner warn">原型演示：提升的是演示缺口，不代表真实文献结论。</div></div>
+        <div class="modal-foot"><button class="btn" data-action="close-modal">取消</button><button class="btn primary" data-action="confirm-promote" data-id="${g.id}">确认提升</button></div>`);
+    }); break;
+    case 'confirm-promote': on(()=>{
+      const g = S.gaps.find(x=>x.id===id); const sel = $('#promoteEvidence'); if (!g || !sel) return;
+      const options = []; S.papers.filter(p=>p.source==='pdf').forEach(p=>p.evidence.forEach(ev=>options.push({p,ev})));
+      const o = options[+sel.value]; if (!o) return;
+      g.pool = false; g.confidence = '中'; g.status='candidate'; g.evidence.push({paperId:o.p.id, evidenceId:o.ev.id});
+      closeModal(); render(); toast('已提升到主缺口清单（演示）。','good');
+    }); break;
+    case 'batch-accept': on(()=>{
+      let n=0; S.gaps.forEach(g=>{ if (!g.pool && g.status==='candidate' && g.confidence==='高'){ g.status='confirmed'; n++; } });
+      render(); toast(n ? `已批量接受 ${n} 条高置信缺口。` : '没有可批量接受的高置信缺口。','info');
+    }); break;
+    case 'low-to-pool': on(()=>{
+      let n=0; S.gaps.forEach(g=>{ if (!g.pool && g.status==='candidate' && g.confidence==='低'){ g.pool=true; n++; } });
+      render(); toast(n ? `已将 ${n} 条低置信缺口移入假设池。` : '没有待处理的低置信缺口。','info');
+    }); break;
+    case 'accept-gap': on(()=>{ const g=S.gaps.find(x=>x.id===id); if(g){ g.status='confirmed'; render(); toast('已接受。','good'); } }); break;
+    case 'unaccept-gap': on(()=>{ const g=S.gaps.find(x=>x.id===id); if(g){ g.status='candidate'; render(); toast('已取消确认。','info'); } }); break;
+    case 'reject-gap': on(()=>{ const g=S.gaps.find(x=>x.id===id); if(g){ g.status='rejected'; render(); toast('已驳回。','info'); } }); break;
+    case 'to-pool': on(()=>{ const g=S.gaps.find(x=>x.id===id); if(g){ g.pool=true; g.status='candidate'; render(); toast('已移入假设池。','info'); } }); break;
+    case 'edit-gap': on(()=>{
+      const g=S.gaps.find(x=>x.id===id); if(!g) return;
+      openModal(`<div class="modal-head"><div class="modal-title">编辑缺口</div><button class="icon-btn" data-action="close-modal">×</button></div>
+        <div class="modal-body">
+          <div class="field"><label>描述</label><textarea id="gapDesc">${esc(g.description)}</textarea></div>
+          <div class="grid two"><div class="field"><label>类型</label><select class="input" id="gapType">${TYPE_OPTIONS.map(t=>`<option ${t===g.type?'selected':''}>${t}</option>`).join('')}</select></div>
+          <div class="field"><label>置信度</label><select class="input" id="gapConf">${CONF_OPTIONS.map(c=>`<option ${c===g.confidence?'selected':''}>${c}</option>`).join('')}</select></div></div>
+          <div class="banner info">编辑留痕；证据不变。低置信/无证据不能作为主结论。</div>
+        </div><div class="modal-foot"><button class="btn" data-action="close-modal">取消</button><button class="btn primary" data-action="save-gap" data-id="${g.id}">保存</button></div>`);
+    }); break;
+    case 'save-gap': on(()=>{
+      const g=S.gaps.find(x=>x.id===id); if(!g) return;
+      g.description = $('#gapDesc').value; g.type = $('#gapType').value; g.confidence = $('#gapConf').value;
+      closeModal(); render(); toast('缺口已更新（演示留痕）。','good');
+    }); break;
+    case 'merge-gap': on(()=>{
+      const g=S.gaps.find(x=>x.id===id); if(!g) return;
+      const targets = S.gaps.filter(x=>x.id!==g.id && x.status!=='merged');
+      if (!targets.length) { toast('没有可合并的目标缺口。','warn'); return; }
+      openModal(`<div class="modal-head"><div class="modal-title">合并缺口</div><button class="icon-btn" data-action="close-modal">×</button></div>
+        <div class="modal-body"><p class="small muted">将当前缺口合并到目标缺口；证据合并、来源保留 merged_from。</p>
+        <div class="field"><label>目标缺口</label><select class="input" id="mergeTarget">${targets.map(t=>`<option value="${t.id}">${esc(t.type)}：${esc(truncate(t.description,60))}</option>`).join('')}</select></div></div>
+        <div class="modal-foot"><button class="btn" data-action="close-modal">取消</button><button class="btn primary" data-action="confirm-merge" data-id="${g.id}">确认合并</button></div>`);
+    }); break;
+    case 'confirm-merge': on(()=>{
+      const g=S.gaps.find(x=>x.id===id); const sel=$('#mergeTarget'); if(!g||!sel) return;
+      const t=S.gaps.find(x=>x.id===sel.value); if(!t) return;
+      t.description += '；合并：' + g.description;
+      g.evidence.forEach(e=>{ if(!t.evidence.some(x=>x.paperId===e.paperId&&x.evidenceId===e.evidenceId)) t.evidence.push(e); });
+      g.status='merged'; g.mergedInto=t.id;
+      closeModal(); render(); toast('已合并（演示）。','good');
+    }); break;
+    case 'split-gap': on(()=>{
+      const g=S.gaps.find(x=>x.id===id); if(!g) return;
+      openModal(`<div class="modal-head"><div class="modal-title">拆分缺口</div><button class="icon-btn" data-action="close-modal">×</button></div>
+        <div class="modal-body"><div class="field"><label>新缺口描述</label><textarea id="splitDesc" placeholder="输入拆分出的新缺口描述"></textarea></div>
+        <div class="banner info">原型：新缺口继承类型/置信度/证据；原缺口保留，来源记录 split_from。</div></div>
+        <div class="modal-foot"><button class="btn" data-action="close-modal">取消</button><button class="btn primary" data-action="confirm-split" data-id="${g.id}">确认拆分</button></div>`);
+    }); break;
+    case 'confirm-split': on(()=>{
+      const g=S.gaps.find(x=>x.id===id); const desc=($('#splitDesc')?.value||'').trim(); if(!g) return;
+      if(!desc){ toast('请填写新缺口描述。','warn'); return; }
+      S.gaps.push({...clone(g), id:uid('g'), description:desc, splitFrom:g.id, status:'candidate'});
+      closeModal(); render(); toast('已拆分出新缺口（演示）。','good');
+    }); break;
+    case 'add-gap': on(()=>{
+      openModal(`<div class="modal-head"><div class="modal-title">新增缺口</div><button class="icon-btn" data-action="close-modal">×</button></div>
+        <div class="modal-body">
+          <div class="field"><label>描述</label><textarea id="newGapDesc" placeholder="例如：某情境下缺少直接实证"></textarea></div>
+          <div class="field"><label>类型</label><select class="input" id="newGapType">${TYPE_OPTIONS.map(t=>`<option>${t}</option>`).join('')}</select></div>
+          <div class="banner warn" style="margin-top:10px">手动新增没有绑定证据，会进入「假设池」，置信度记为「低」。可在复核页补充证据后提升到主清单。</div>
+        </div><div class="modal-foot"><button class="btn" data-action="close-modal">取消</button><button class="btn primary" data-action="save-new-gap">加入假设池</button></div>`);
+    }); break;
+    case 'save-new-gap': on(()=>{
+      const desc=($('#newGapDesc')?.value||'').trim(); if(!desc){ toast('请填写描述。','warn'); return; }
+      S.gaps.push({id:uid('g'), type:$('#newGapType').value, description:desc, confidence:'低', pool:true, status:'candidate', evidence:[]});
+      closeModal(); render(); toast('无证据，已加入假设池；补充证据后可提升。','info');
+    }); break;
+    case 'import-gaps': on(()=>{
+      openModal(`<div class="modal-head"><div class="modal-title">导入缺口</div><button class="icon-btn" data-action="close-modal">×</button></div>
+        <div class="modal-body"><p class="small muted">每行格式：描述 | 类型 | 置信度 | 页码 | 引文。无页码/引文的行进入假设池。</p>
+        <textarea id="importGapsText" placeholder="AI 对就业的净效应缺乏任务层面证据 | 证据缺口 | 高 | 3 | 演示引文……&#10;人机协作技能重构机制不清 | 知识缺口 | 低 |  | "></textarea>
+        <div class="banner info" style="margin-top:10px">CSV/MD 导入是答辩兜底路径；原型演示逐行校验。</div></div>
+        <div class="modal-foot"><button class="btn" data-action="close-modal">取消</button><button class="btn primary" data-action="confirm-import">导入</button></div>`);
+    }); break;
+    case 'confirm-import': on(()=>{
+      const lines = ($('#importGapsText')?.value||'').split('\n').map(x=>x.trim()).filter(Boolean);
+      if (!lines.length){ toast('请输入至少一行。','warn'); return; }
+      let ok=0, bad=0;
+      const firstPdf = S.papers.find(p=>p.source==='pdf');
+      lines.forEach(line=>{
+        const parts = line.split('|').map(x=>x.trim());
+        if (parts.length < 3) { bad++; return; }
+        const [desc,type,conf,page,quote] = parts;
+        if (!desc || !TYPE_OPTIONS.includes(type) || !CONF_OPTIONS.includes(conf)) { bad++; return; }
+        const hasEv = page && quote && firstPdf;
+        S.gaps.push({id:uid('g'), type, description:desc, confidence: hasEv ? conf : '低', pool: !hasEv, status:'candidate',
+          evidence: hasEv ? [{paperId:firstPdf.id, evidenceId:uid('imported')}] : []});
+        if (hasEv) {
+          firstPdf.evidence.push({id:S.gaps[S.gaps.length-1].evidence[0].evidenceId, field:'imported', page:+page||1, section:'导入', quote, confidence:conf});
+        }
+        ok++;
+      });
+      closeModal(); render(); toast(`导入 ${ok} 条${bad?`，${bad} 行格式错误`:''}。`,'info');
+    }); break;
+    case 'lock-gaps': on(()=>{ S.locked=true; render(); toast('已锁定确认缺口；可解锁。','good'); }); break;
+    case 'unlock-gaps': on(()=>{ S.locked=false; render(); toast('已解锁。','info'); }); break;
+    case 'next-topics': on(()=>{
+      const err = gateGenerateTopics();
+      if (err){ toast(err,'warn'); return; }
+      go('topics');
+    }); break;
+    case 'generate-topics': on(()=>{
+      const err = gateGenerateTopics();
+      if (err){ toast(err,'warn'); return; }
+      const gap = S.gaps.find(g=>g.id===S.selectedGap) || S.gaps.find(g=>g.status==='confirmed' && !g.pool);
+      if (!gap){ toast('请先选择确认缺口。','warn'); return; }
+      if (S.topics.some(t=>t.gapId===gap.id)){ toast('该缺口已有选题；可编辑或搜索。','info'); return; }
+      runTask('生成选题', 1000, ()=>{ makeTopics(gap); });
+    }); break;
+    case 'edit-topic': on(()=>{
+      const t=S.topics.find(x=>x.id===id); if(!t) return;
+      const fields = [['title','标题'],['rq','研究问题'],['motivation','动机'],['novelty','创新点'],['theory','理论视角'],['method','方法路径'],['data','数据需求'],['contribution','预期贡献'],['risks','风险'],['feasibility','可行性说明']];
+      openModal(`<div class="modal-head"><div class="modal-title">编辑选题</div><button class="icon-btn" data-action="close-modal">×</button></div>
+        <div class="modal-body">${fields.map(([k,l])=>`<div class="field"><label>${l}</label><textarea id="te_${k}">${esc(t[k]||'')}</textarea></div>`).join('')}
+        <div class="banner info">保存即生成新版本；证据卡保留；评估将标「待复核」。</div></div>
+        <div class="modal-foot"><button class="btn" data-action="close-modal">取消</button><button class="btn primary" data-action="save-topic" data-id="${t.id}">保存新版本</button></div>`, true);
+    }); break;
+    case 'save-topic': on(()=>{
+      const t=S.topics.find(x=>x.id===id); if(!t) return;
+      ['title','rq','motivation','novelty','theory','method','data','contribution','risks','feasibility'].forEach(k=>{ const el=$('#te_'+k); if(el) t[k]=el.value; });
+      bumpVersion(t,'用户编辑');
+      if (S.evaluations[t.id]) { S.evaluations[t.id].status='stale'; S.evaluations[t.id].confirmed=false; }
+      closeModal(); render(); toast('已保存 v'+t.version+'；评估标「待复核」。','good');
+    }); break;
+    case 'polish-topic': on(()=>{ openPolish(id); }); break;
+    case 'accept-polish': on(()=>{
+      if (!S.polishPreview) return;
+      const t=S.topics.find(x=>x.id===S.polishPreview.topicId); if(!t) return;
+      let n=0;
+      S.polishPreview.fields.forEach(f=>{ if(f.checked){ t[f.key]=f.after; n++; } });
+      if (n) bumpVersion(t,'AI 润色');
+      if (S.evaluations[t.id]) { S.evaluations[t.id].status='stale'; S.evaluations[t.id].confirmed=false; }
+      closeModal(); S.polishPreview=null; render(); toast(n?`已接受 ${n} 处润色（v${t.version}）。`:'未接受任何润色。','good');
+    }); break;
+    case 'history-topic': on(()=>{ openHistory(id); }); break;
+    case 'restore-version': on(()=>{
+      const t=S.topics.find(x=>x.id===btn.dataset.topic); const v=+btn.dataset.v; if(!t) return;
+      const ver=t.versions.find(x=>x.v===v); if(!ver) return;
+      Object.assign(t, clone(ver.data)); bumpVersion(t,'回退到 v'+v);
+      if (S.evaluations[t.id]) { S.evaluations[t.id].status='stale'; S.evaluations[t.id].confirmed=false; }
+      closeModal(); render(); toast('已回退并生成 v'+t.version+'。','good');
+    }); break;
+    case 'adopt-topic': on(()=>{ const t=S.topics.find(x=>x.id===id); if(t){ t.status='confirmed'; render(); toast('已采纳。','good'); } }); break;
+    case 'retire-topic': on(()=>{ const t=S.topics.find(x=>x.id===id); if(t){ t.status='retired'; render(); toast('已淘汰；可恢复。','info'); } }); break;
+    case 'restore-topic': on(()=>{ const t=S.topics.find(x=>x.id===id); if(t){ t.status='draft'; render(); toast('已恢复。','good'); } }); break;
+    case 'score': on(()=>{ openScore(btn.dataset.topic, btn.dataset.dim); }); break;
+    case 'save-score': on(()=>{
+      const t=S.topics.find(x=>x.id===btn.dataset.topic); if(!t) return;
+      const e=S.evaluations[t.id]; if(!e) return;
+      const dim=btn.dataset.dim; const val=+$('#scoreValue').value; const reason=$('#scoreReason').value.trim();
+      e.scores[dim]=val; e.reasons[dim]=reason||'用户覆盖（未填理由）'; e.overrides[dim]=true; e.confirmed=false; e.status='draft';
+      closeModal(); render(); toast('评分已覆盖并留痕；请重新确认评分。','good');
+    }); break;
+    case 'confirm-eval': on(()=>{
+      const tid = btn.dataset.topic;
+      const e=S.evaluations[tid]; if(!e) return;
+      e.confirmed=true; e.status='confirmed'; render(); toast('评分已确认；可导出报告。','good');
+    }); break;
+    case 'reset-weights': on(()=>{
+      S.weights={novelty:25, feasibility:25, data:25, competition:0, fit:25};
+      render(); toast('权重已重置为等权（竞争空间 0）。','good');
+    }); break;
+    case 'open-scoring-help': on(()=>openScoringHelp()); break;
+    case 'compare': on(()=>{ /* checkbox handled in change */ }); break;
+    case 'clear-compare': on(()=>{ S.compare=[]; render(); }); break;
+    case 'clear-topic-search': on(()=>{ S.topicQuery=''; render(); }); break;
+    case 'export-md': on(()=>{ const err=gateExportReport(); if(err){toast(err,'warn');return;} download(`研隙_选题报告_${today().replace(/\//g,'-')}.md`, reportMarkdown(), 'text/markdown;charset=utf-8'); }); break;
+    case 'export-docx': on(()=>{ const err=gateExportReport(); if(err){toast(err,'warn');return;} download(`研隙_选题报告_${today().replace(/\//g,'-')}.doc`, reportDocHtml(), 'application/msword'); }); break;
+    case 'export-pdf': on(()=>{ const err=gateExportReport(); if(err){toast(err,'warn');return;} printReport(); }); break;
+    case 'copy-appendix': on(()=>{
+      const text = S.gaps.filter(g=>g.status==='confirmed'&&!g.pool).flatMap(g=>g.evidence.map(x=>{const p=S.papers.find(y=>y.id===x.paperId);const e=p&&p.evidence.find(y=>y.id===x.evidenceId);return e?`${p.title} | p.${e.page} | ${e.quote} | ${p.doi||''}`:'';})).join('\n');
+      if (!text){ toast('暂无证据附录。','warn'); return; }
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(()=>toast('证据附录已复制。','good')).catch(()=>toast('复制失败；请手动选择。','warn'));
+      else toast('当前浏览器不支持剪贴板。','warn');
+    }); break;
+    case 'open-help': on(()=>openHelp()); break;
+    case 'open-settings': on(()=>openSettings()); break;
+    case 'save-settings': on(()=>{
+      if (S.project){ const m=$('#settingsMetadata'); if(m) S.project.metadataOnline=m.checked; }
+      S.settingsModel = $('#settingsModel')?.value || 'Qwen2.5-7B · 4-bit（演示）';
+      closeModal(); render(); toast('设置已保存（演示）。','good');
+    }); break;
+    case 'new-project': on(()=>{
+      S.confirmAction='new-project';
+      openModal(`<div class="modal-head"><div class="modal-title">新建课题</div><button class="icon-btn" data-action="close-modal">×</button></div>
+        <div class="modal-body"><div class="banner warn">会清空当前课题的文献、缺口、选题、评分；<b>收藏的选题和历史报告会保留</b>。资料库仍跟随当前项目，多项目暂不做。</div></div>
+        <div class="modal-foot"><button class="btn" data-action="close-modal">取消</button><button class="btn danger" data-action="confirm-yes">新建（保留收藏/报告）</button></div>`);
+    }); break;
+    case 'reset-demo': on(()=>{
+      S.confirmAction='reset';
+      openModal(`<div class="modal-head"><div class="modal-title">重置演示</div><button class="icon-btn" data-action="close-modal">×</button></div>
+        <div class="modal-body">将清空项目、文献、缺口、选题、评分，以及收藏和历史报告，回到建项目页。确定？</div>
+        <div class="modal-foot"><button class="btn" data-action="close-modal">取消</button><button class="btn danger" data-action="confirm-yes">重置</button></div>`);
+    }); break;
+    case 'delete-project': on(()=>{
+      S.confirmAction='reset';
+      openModal(`<div class="modal-head"><div class="modal-title">删除项目</div><button class="icon-btn" data-action="close-modal">×</button></div>
+        <div class="modal-body"><div class="banner danger">删除后不可恢复（原型会回到建项目页）。正式版将清除文件/索引/日志/导出物，备份 7 天内清除。</div></div>
+        <div class="modal-foot"><button class="btn" data-action="close-modal">取消</button><button class="btn danger" data-action="confirm-yes">确认删除</button></div>`);
+    }); break;
+    case 'confirm-yes': on(()=>{
+      const action = S.confirmAction; S.confirmAction=null; closeModal();
+      if (action==='reset'){ resetAll(true); toast('已重置演示（含收藏/历史报告）。','good'); }
+      if (action==='new-project'){ archiveCurrentProject(); resetAll(false); toast('收藏与历史报告已保留；请新建课题。','good'); }
+    }); break;
+    case 'toggle-favorite': on(()=>{
+      const t = S.topics.find(x=>x.id===id); if(!t) return;
+      t.favorite = !t.favorite;
+      const key = favoriteItem(t).key;
+      if (t.favorite) {
+        if (!S.archive.favorites.some(f=>f.key===key)) S.archive.favorites.unshift(favoriteItem(t));
+      } else {
+        S.archive.favorites = S.archive.favorites.filter(f=>f.key!==key);
+      }
+      persistArchive(); render(); toast(t.favorite?'已收藏选题。':'已取消收藏。', t.favorite?'good':'info');
+    }); break;
+    case 'toggle-favorite-filter': on(()=>{ S.favoriteOnly=!S.favoriteOnly; render(); }); break;
+    case 'open-archive': on(()=>openArchive()); break;
+    case 'download-archive-report': on(()=>{
+      const r = S.archive.reports.find(x=>x.id===id); if(!r) return;
+      download(`研隙_历史报告_${r.project}_${today().replace(/\//g,'-')}.md`, r.markdown, 'text/markdown;charset=utf-8');
+    }); break;
+    case 'close-modal': on(()=>{ closeModal(); }); break;
+    default: on(()=>{ toast('该操作在原型中未定义。','warn'); });
+  }
+});
+
+document.addEventListener('change', (e)=>{
+  const el = e.target;
+  if (el.id === 'fileInput') {
+    const files = Array.from(el.files || []);
+    files.forEach(f=>{
+      S.files.push({id:uid('f'), name:f.name, size:f.size, type:f.type || '未知', status:'已登记·未解析（原型）'});
+    });
+    el.value='';
+    render();
+    if (files.length) toast(`已登记 ${files.length} 个文件；原型只显示清单，不读取正文。`,'info');
+    return;
+  }
+  if (el.id === 'metadataToggle') {
+    if (!S.project) S.project = clone(DEMO_PROJECT);
+    S.project.metadataOnline = el.checked;
+    S.papers.filter(p=>p.source==='doi_only').forEach(p=>{ p.status = el.checked ? '元数据已补全（演示）' : '仅元数据/仅 DOI'; });
+    render();
+    toast(el.checked ? '元数据补全开启（演示）：只发 DOI/标题，只收元数据。' : '元数据补全关闭：默认无外联。', el.checked?'warn':'info');
+    return;
+  }
+  if (el.id === 'gapFilter') { S.gapFilter = el.value; render(); return; }
+  if (el.id === 'topicGap') { S.selectedGap = el.value; render(); return; }
+  if (el.dataset.action === 'compare') {
+    const tid = el.dataset.topic;
+    if (el.checked) { if (!S.compare.includes(tid)) S.compare.push(tid); if (S.compare.length>2) S.compare.shift(); }
+    else S.compare = S.compare.filter(x=>x!==tid);
+    render(); return;
+  }
+});
+
+document.addEventListener('input', (e)=>{
+  const el = e.target;
+  if (el.dataset.input === 'topic-search') {
+    S.topicQuery = el.value; S.focusSearch = true; render(); return;
+  }
+  if (el.dataset.input === 'paper-search') {
+    S.paperQuery = el.value; S.focusCardSearch = true; render(); return;
+  }
+  if (el.dataset.weight) {
+    const k = el.dataset.weight; S.weights[k] = +el.value;
+    const lab = $('#wv_'+k); if (lab) lab.textContent = el.value;
+    const wrap = $('#evalTableWrap'); if (wrap) wrap.innerHTML = evalTable();
+    const cmp = $('#compareWrap'); if (cmp) cmp.innerHTML = comparePanel();
+    return;
+  }
+});
+
+/* ==================== 选题生成 / 版本 / 弹窗 ==================== */
+function makeTopics(gap){
+  const base = [
+    {
+      title: `任务视角下的${gap.type}：${truncate(gap.description,22)}的实证研究`,
+      rq: `在任务层面，${gap.description}对就业与工资的影响是什么？`,
+      motivation: `现有研究在${gap.type}上存在证据/方法缺口，且当前语料对任务异质性覆盖有限。`,
+      novelty: `将${gap.type}与任务框架结合，提供语料内可复核的证据链。`,
+      theory:'任务框架 + 技能偏向/互补性',
+      method:'任务暴露度 + 面板/准实验（演示）',
+      data:'公开职业任务数据 + 行业/企业面板（演示）',
+      contribution:'为缺口提供可检验的研究设计',
+      risks:'数据可得性、暴露度量误差',
+      feasibility:'中高：可先用公开数据做描述性分析'
+    },
+    {
+      title: `生成式 AI 与${gap.type}：基于${(S.project&&S.project.field)||'目标领域'}的准自然实验`,
+      rq: `生成式 AI 的采用如何通过任务重组影响${gap.type}？`,
+      motivation: `生成式 AI 的能力边界变化快，现有${gap.type}研究尚未给出采用层面的因果证据。`,
+      novelty: `把采用时点作为识别策略，连接${gap.type}与任务重组。`,
+      theory:'任务框架 + 采用/互补性',
+      method:'双重差分/事件研究（演示）',
+      data:'企业采用数据 + 招聘/任务文本（演示）',
+      contribution:'提供采用层面的因果证据',
+      risks:'采用数据不可得、识别假设',
+      feasibility:'中：需企业数据或公开 adoption 代理变量'
+    },
+    {
+      title: `${gap.type}的边界条件：以${(S.project&&S.project.dataCondition)||'敏感/混合语料'}为例`,
+      rq: `${gap.type}在什么情境/人群/任务边界下成立？`,
+      motivation: `当前语料对情境异质性覆盖不足；${gap.type}的直接证据有限。`,
+      novelty: `用边界条件而非平均效应解释${gap.type}的冲突结论。`,
+      theory:'情境化任务框架',
+      method:'分层/调节效应 + 案例比较（演示）',
+      data:'多情境面板/访谈（演示）',
+      contribution:'解释冲突与边界',
+      risks:'样本量、情境可比性',
+      feasibility:'中：可先做小样本案例'
+    }
+  ];
+  const interests = (S.project && S.project.interests) || [];
+  if (interests.length) {
+    base[2] = {
+      title: `${interests[0]} × ${gap.type}：跨情境研究`,
+      rq: `把「${interests[0]}」与「${gap.description}」结合，研究其边界条件与机制。`,
+      motivation: `来自你感兴趣的方向「${interests[0]}」；作为候选之一，不筛掉其他方向。`,
+      novelty: `把兴趣方向与缺口结合，提供新的情境/任务视角。`,
+      theory:'情境化任务框架 + 兴趣方向理论',
+      method:'案例/访谈 + 准实验（演示）',
+      data:'目标情境数据（演示）',
+      contribution:'连接兴趣方向与缺口',
+      risks:'兴趣方向与缺口可能不匹配，需要人工判断',
+      feasibility:'中：可先做小样本'
+    };
+  }
+  base.forEach((b,i)=>{
+    const t = {...b, id:uid('t'), gapId:gap.id, status:'draft', version:1, favorite:false, evidence:clone(gap.evidence), lastNote:'生成'};
+    t.versions = [{v:1, at:nowTime(), note:'生成', data:topicData(t)}];
+    S.topics.push(t);
+    ensureEval(t);
+  });
+  toast('已生成 3 个选题（演示）。可在搜索框过滤，或编辑/润色。','good');
+}
+
+function topicData(t){
+  return {title:t.title,rq:t.rq,motivation:t.motivation,novelty:t.novelty,theory:t.theory,method:t.method,data:t.data,contribution:t.contribution,risks:t.risks,feasibility:t.feasibility,status:t.status};
+}
+function bumpVersion(t,note){
+  t.version += 1; t.lastNote = note;
+  t.versions.push({v:t.version, at:nowTime(), note, data:topicData(t)});
+}
+
+function openPolish(topicId){
+  const t = S.topics.find(x=>x.id===topicId); if(!t) return;
+  const fields = ['title','rq','motivation'].map(k=>({key:k,label:k==='title'?'标题':k==='rq'?'研究问题':'动机',before:t[k]||'',after:polishText(t[k]||''),checked:true}));
+  S.polishPreview = {topicId, fields, preset:'academic'};
+  renderPolishModal();
+}
+function renderPolishModal(){
+  const p = S.polishPreview; if (!p) return;
+  const t = S.topics.find(x=>x.id===p.topicId);
+  openModal(`<div class="modal-head"><div class="modal-title">AI 润色 · ${esc(t.title)}</div><button class="icon-btn" data-action="close-modal">×</button></div>
+    <div class="modal-body">
+      <div class="banner info">只改表达，不改事实/数据/引用；润色后重跑引文校验。接受后生成新版本。</div>
+      <div class="field"><label>预设</label><select class="input" id="polishPreset" data-change="polish-preset"><option value="academic" ${p.preset==='academic'?'selected':''}>学术表达</option><option value="concise" ${p.preset==='concise'?'selected':''}>简洁清晰</option></select></div>
+      ${p.fields.map((f,i)=>`<div class="card flat" style="padding:10px;margin-bottom:10px">
+        <label class="small"><input type="checkbox" data-polish="${i}" ${f.checked?'checked':''}> 接受「${f.label}」的润色</label>
+        <div class="diff" style="margin-top:8px"><div class="side"><div class="tag">原文</div>${esc(f.before)}</div><div class="side after"><div class="tag">润色后</div>${esc(f.after)}</div></div>
+      </div>`).join('')}
+      <div class="banner good">检测：数字 ${countDigits(p.fields.map(f=>f.before).join(''))} 处 → ${countDigits(p.fields.map(f=>f.after).join(''))} 处；引用 ${countRefs(p.fields.map(f=>f.before).join(''))} 处 → ${countRefs(p.fields.map(f=>f.after).join(''))} 处；未变化。</div>
+    </div>
+    <div class="modal-foot"><button class="btn" data-action="close-modal">取消</button><button class="btn primary" data-action="accept-polish">接受选中并生成新版本</button></div>`, true);
+}
+document.addEventListener('change', (e)=>{
+  if (e.target.id === 'polishPreset') {
+    const p = S.polishPreview; if(!p) return;
+    p.preset = e.target.value;
+    const t = S.topics.find(x=>x.id===p.topicId);
+    p.fields.forEach(f=>{ f.after = e.target.value === 'concise' ? polishText(f.before).replace(/本研究认为/g,'本文').replace(/因此/g,'故') : polishText(f.before); });
+    renderPolishModal();
+  }
+  if (e.target.dataset.polish) {
+    const i = +e.target.dataset.polish; if (S.polishPreview && S.polishPreview.fields[i]) S.polishPreview.fields[i].checked = e.target.checked;
+  }
+});
+
+function openHistory(topicId){
+  const t = S.topics.find(x=>x.id===topicId); if(!t) return;
+  openModal(`<div class="modal-head"><div class="modal-title">版本历史 · ${esc(t.title)}</div><button class="icon-btn" data-action="close-modal">×</button></div>
+    <div class="modal-body"><div class="list">${t.versions.slice().reverse().map(v=>`<div class="list-item"><div class="grow"><div class="name">v${v.v} · ${esc(v.note)}</div><div class="meta">${v.at} · ${esc(v.data.title)}</div></div>
+      <button class="btn xs" data-action="restore-version" data-topic="${t.id}" data-v="${v.v}">回退</button></div>`).join('')}</div>
+      <div class="banner info" style="margin-top:10px">回退会生成新版本，历史不删除。</div></div>
+    <div class="modal-foot"><button class="btn" data-action="close-modal">关闭</button></div>`, true);
+}
+
+function openScore(topicId, dim){
+  const t = S.topics.find(x=>x.id===topicId); const e = S.evaluations[topicId]; if(!t||!e) return;
+  const d = SCORE_DEFS[dim]; if(!d) return;
+  if (dim==='competition'){ toast('外部检索关闭，竞争空间无法评估。','warn'); return; }
+  openModal(`<div class="modal-head"><div class="modal-title">评分 · ${d.label}</div><button class="icon-btn" data-action="close-modal">×</button></div>
+    <div class="modal-body"><p class="small muted">${esc(t.title)}</p>
+      <div class="banner info"><b>${esc(d.question)}</b><br>1 = ${esc(d.anchors[1])}<br>3 = ${esc(d.anchors[3])}<br>5 = ${esc(d.anchors[5])}${d.note?`<br><span class="small">${esc(d.note)}</span>`:''}</div>
+      <div class="small muted" style="margin-bottom:8px">当前：${e.overrides[dim]?'用户覆盖':'AI 建议（演示）'} ${e.scores[dim] ?? '—'} 分。保存覆盖后需要重新确认评分。</div>
+      <div class="field"><label>分数（1–5）</label><select class="input" id="scoreValue">${[1,2,3,4,5].map(v=>`<option ${e.scores[dim]===v?'selected':''}>${v}</option>`).join('')}</select></div>
+      <div class="field"><label>理由（留痕）</label><textarea id="scoreReason">${esc(e.reasons[dim]||'')}</textarea></div>
+      <div class="banner info">覆盖评分会标记「用户覆盖」，并在报告中保留理由。</div></div>
+    <div class="modal-foot"><button class="btn" data-action="close-modal">取消</button><button class="btn primary" data-action="save-score" data-topic="${t.id}" data-dim="${dim}">保存覆盖</button></div>`);
+}
+
+function openScoringHelp(){
+  openModal(`<div class="modal-head"><div class="modal-title">评分说明 · 五维</div><button class="icon-btn" data-action="close-modal">×</button></div>
+    <div class="modal-body">
+      <div class="banner info">所有维度都是「越高越好」：1=不利，5=有利。竞争空间 5=竞争少；外部检索关闭时显示「无法评估」，不计入加权。</div>
+      <div class="table-wrap"><table><thead><tr><th>维度</th><th>问什么</th><th>1 分</th><th>3 分</th><th>5 分</th></tr></thead><tbody>
+        ${SCORE_DIMS.map(k=>{const d=SCORE_DEFS[k];return `<tr><td><b>${esc(d.label)}</b></td><td>${esc(d.question)}</td><td>${esc(d.anchors[1])}</td><td>${esc(d.anchors[3])}</td><td>${esc(d.anchors[5])}</td></tr>`;}).join('')}
+      </tbody></table></div>
+      <div class="section-sep"></div>
+      <p class="small"><b>加权分</b> = Σ(得分 × 权重) / Σ(可用维度权重)。竞争空间无法评估时，不参与分母；其余权重自动放大。</p>
+      <p class="small"><b>谁打分</b>：虚线分数是 AI 建议（原型演示默认），蓝框是你覆盖的分数；点击「确认评分」后，报告才允许导出。</p>
+      <div class="banner warn">「语料内新颖性/竞争空间」只代表当前语料 + 外部检索范围，不等于领域真空白；报告会标「需外部查新」。</div>
+    </div>
+    <div class="modal-foot"><button class="btn primary" data-action="close-modal">知道了</button></div>`, true);
+}
+
+function openHelp(){
+  openModal(`<div class="modal-head"><div class="modal-title">帮助 · 原型使用说明</div><button class="icon-btn" data-action="close-modal">×</button></div>
+    <div class="modal-body">
+      <div class="banner demo">演示数据；自备文件只登记清单，不解析正文；所有交互在本机完成。</div>
+      <h3>5 个一级入口 · 7 个视图</h3>
+      <ol class="small" style="line-height:1.9">
+        <li>首页：项目概览 + 下一步；无项目时建项目。</li>
+        <li>资料库：导入（自备文件仅清单）| 文献卡（8 字段 + 搜索 + 证据）。</li>
+        <li>缺口分析：缺口清单 | 复核（批量仅高置信；假设池）。</li>
+        <li>选题：选题 | 五维评估（竞争空间无法评估）。</li>
+        <li>报告：预览 | 导出（MD/DOCX/PDF）。</li>
+      </ol>
+      <h3>关键约束</h3>
+      <p class="small">关键结论不得为推断；低置信必须处理；仅元数据不参与缺口证据；外部检索关闭时竞争空间「无法评估」；报告静态证据 + DOI。</p>
+      <h3>原型边界</h3>
+      <p class="small">无后端、无真实模型、无 PDF 解析；导出为本地文件；PDF 走浏览器打印。正式版需按 04-PRD 实现证据校验与本地部署。</p>
+    </div>
+    <div class="modal-foot"><button class="btn primary" data-action="close-modal">知道了</button></div>`, true);
+}
+
+function openSettings(){
+  openModal(`<div class="modal-head"><div class="modal-title">设置</div><button class="icon-btn" data-action="close-modal">×</button></div>
+    <div class="modal-body">
+      <div class="field"><label>模型（演示）</label><select class="input" id="settingsModel">
+        <option ${S.settingsModel&&S.settingsModel.includes('7B')?'selected':''}>Qwen2.5-7B · 4-bit（演示）</option>
+        <option ${S.settingsModel&&S.settingsModel.includes('14B')?'selected':''}>Qwen2.5-14B · 4-bit · 串行（演示）</option>
+      </select></div>
+      <label class="small"><input type="checkbox" id="settingsMetadata" ${S.project&&S.project.metadataOnline?'checked':''}> 元数据补全（默认关闭；只发 DOI/标题）</label>
+      <div class="banner warn" style="margin-top:10px">外部检索在 MVP 关闭；竞争空间因此显示「无法评估」。</div>
+      <div class="section-sep"></div>
+      <div class="btn-row"><button class="btn" data-action="new-project">新建课题</button><button class="btn warn" data-action="reset-demo">重置演示</button><button class="btn danger" data-action="delete-project">删除项目</button></div>
+    </div>
+    <div class="modal-foot"><button class="btn" data-action="close-modal">取消</button><button class="btn primary" data-action="save-settings">保存</button></div>`);
+}
+
+function resetAll(clearArchive=false){
+  if (clearArchive) S.archive = {favorites:[], reports:[]};
+  const fresh = {
+    view:'home', mode:'quick', project:null, papers:[], files:[], gaps:[], topics:[], evaluations:{},
+    weights:{novelty:25, feasibility:25, data:25, competition:0, fit:25},
+    selectedPaper:null, selectedFile:null, selectedGap:null, topicQuery:'', paperQuery:'', gapTab:'main', gapFilter:'all',
+    evidence:null, editingPaper:false, editingGap:null, editingTopic:null,
+    polishPreview:null, locked:false, busy:false, progress:0, taskLabel:'空闲', parseDone:false, gapDone:false,
+    compare:[], confirmAction:null, focusSearch:false, focusCardSearch:false, lastViewBySection:{}, settingsModel:S.settingsModel,
+    directionSuggestions:[], favoriteOnly:false
+  };
+  Object.assign(S, fresh);
+  directionOffset = 0;
+  persistArchive();
+  closeModal(); render();
+}
+
+/* ==================== 初始化 ==================== */
+loadArchive();
+render();
+</script>
+</body>
+</html>
